@@ -1,0 +1,19 @@
+# Analiza reels de cuentas de referencia (no publica nada).
+name: Analizar cuentas de referencia
+
+on:
+  workflow_dispatch:
+    inputs:
+      cuentas:
+        description: "Cuentas separadas por espacios"
+        default: "bolsamania expansioncom cincodias eleconomistaes rankia finect investingcom_es mispropiasfinanzas bloomberglinea cnbc"
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    env:
+      IG_USER_ID: ${{ secrets.IG_ID }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 analizar.py ${{ inputs.cuentas }}
