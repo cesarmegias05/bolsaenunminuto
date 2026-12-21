@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -32,10 +33,10 @@ Devuelve JSON con esta forma exacta:
 Incluye entre 3 y 5 historias con lo más destacado."""
 
 
-def elegir_modelo(cliente):
-    """Usa GEMINI_MODEL si está puesto; si no, el Flash de texto más reciente disponible (gratis)."""
+def modelos_candidatos(cliente):
+    """GEMINI_MODEL si está puesto; si no, los Flash de texto disponibles, del más reciente al más antiguo."""
     if MODELO:
-        return MODELO
+        return [MODELO]
     candidatos = []
     for m in cliente.models.list():
         nombre = m.name.removeprefix("models/")
@@ -46,7 +47,31 @@ def elegir_modelo(cliente):
     if not candidatos:
         raise RuntimeError("No encuentro ningún modelo Gemini Flash disponible; pon uno en GEMINI_MODEL")
     candidatos.sort(key=lambda n: [(1, int(x), "") if x.isdigit() else (0, 0, x) for x in re.split(r"[-.]", n)], reverse=True)
-    return candidatos[0]
+    return candidatos[:3]
+
+
+def generar(cliente, contenido):
+    """Prueba cada modelo hasta 3 veces; si Gemini está saturado (429/503) espera y reintenta."""
+    ultimo_error = None
+    for modelo in modelos_candidatos(cliente):
+        for intento in range(3):
+            try:
+                print(f"Modelo: {modelo} (intento {intento + 1})")
+                return cliente.models.generate_content(
+                    model=modelo,
+                    contents=contenido,
+                    config=types.GenerateContentConfig(
+                        system_instruction=INSTRUCCIONES,
+                        response_mime_type="application/json",
+                        temperature=0.7,
+                    ),
+                )
+            except errors.APIError as e:
+                ultimo_error = e
+                if e.code not in (429, 500, 503):
+                    break  # error que no se arregla esperando: probar el siguiente modelo
+                time.sleep(30 * (intento + 1))
+    raise RuntimeError(f"Gemini no respondió: {ultimo_error}")
 
 
 def main():
@@ -54,17 +79,7 @@ def main():
     datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
 
     cliente = genai.Client()  # lee la clave de la variable GEMINI_API_KEY
-    modelo = elegir_modelo(cliente)
-    print(f"Modelo: {modelo}")
-    respuesta = cliente.models.generate_content(
-        model=modelo,
-        contents=json.dumps(datos, ensure_ascii=False),
-        config=types.GenerateContentConfig(
-            system_instruction=INSTRUCCIONES,
-            response_mime_type="application/json",
-            temperature=0.7,
-        ),
-    )
+    respuesta = generar(cliente, json.dumps(datos, ensure_ascii=False))
     guion = json.loads(respuesta.text)
     salida = Path("datos") / f"{hoy}-guion.json"
     salida.write_text(json.dumps(guion, ensure_ascii=False, indent=2), encoding="utf-8")
