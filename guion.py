@@ -20,6 +20,14 @@ Reglas:
 - Redacta con tus propias palabras; no copies frases de los artículos.
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
 - El guion del reel debe leerse en voz alta en 50-60 segundos (unas 140-160 palabras).
+- Estructura que mejor funciona en cuentas de bolsa en español:
+  1. GANCHO (primera frase, máx. 12 palabras): el dato más llamativo con su cifra concreta y un verbo
+     contundente ("El Nasdaq se desploma un 3%...", "El oro marca su peor semana en años..."). Nada de saludos.
+  2. AYER: qué pasó en Wall Street, Europa y Asia, con cifras, y POR QUÉ (usa los titulares).
+  3. HOY: si los titulares mencionan algo que ocurre hoy o esta semana (datos, resultados, bancos centrales),
+     di a qué hay que estar atento. Si no hay nada, omítelo.
+  4. CIERRE: una pregunta directa al espectador para que comente (ej. "¿Crees que es momento de comprar o de esperar? Te leo en comentarios").
+- En la descripción, empieza con el gancho y termina con la misma pregunta.
 
 Devuelve JSON con esta forma exacta:
 {
@@ -94,7 +102,7 @@ def guion_plantilla(datos):
         return ", ".join(_cifra(mercados[n]) for n in nombres if n in mercados)
     ordenados = sorted(datos["mercados"], key=lambda m: abs(m["variacion_pct"]), reverse=True)
     estrella = ordenados[0] if ordenados else None
-    guion = ["Buenos días, esto es la bolsa en un minuto."]
+    guion = []
     if g := grupo(["S&P 500", "Nasdaq", "Dow Jones"]):
         guion.append(f"En Wall Street, {g}.")
     if g := grupo(["Euro Stoxx 50", "IBEX 35", "DAX"]):
@@ -105,7 +113,7 @@ def guion_plantilla(datos):
         guion.append(f"En materias primas y cripto, {g}.")
     if estrella:
         guion.append(f"El movimiento más fuerte es el de {estrella['nombre']}.")
-    guion.append("Esto ha sido todo. Síguenos para el resumen de mañana a las ocho.")
+    guion.append("¿Crees que mañana seguirá la tendencia? Te leo en comentarios.")
     historias = [{"titular": f"{m['nombre']}: {m['variacion_pct']:+.1f}%".replace(".", ","),
                   "texto": "Uno de los movimientos más destacados de la última sesión.",
                   "mercado": m["nombre"]} for m in ordenados[:3]]

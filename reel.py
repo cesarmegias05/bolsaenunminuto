@@ -187,18 +187,29 @@ def main():
     lista, m_actual, t = [(cubierta, 1.2)], None, 1.2
     trozos = [(txt, ini + 1.2, fin + 1.2) for txt, ini, fin in trozos]  # la voz empieza tras la portada
     escenas = trozos
+    total = (escenas[-1][2] if escenas else 0) + 2.0
+
+    def con_barra(img, t_ini):
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 200, ANCHO, 212], fill=(30, 45, 80))
+        d.rectangle([0, 200, int(ANCHO * min(t_ini / total, 1)), 212], fill=ACENTO)
+        return img
+
     for i, (txt, ini, fin) in enumerate(escenas):
         if i > 1:  # la portada se queda en los dos primeros subtítulos
             m_actual = mercado_mencionado(txt, datos["mercados"], m_actual)
         siguiente = escenas[i + 1][1] if i + 1 < len(escenas) else fin
         ruta = tmp / f"{i:03d}.png"
-        fotograma(fecha, guion["titulo_reel"], txt, datos["mercados"], m_actual).save(ruta)
+        con_barra(fotograma(fecha, guion["titulo_reel"], txt, datos["mercados"], m_actual), t).save(ruta)
         lista.append((ruta, max(siguiente - t, 0.04)))
         t = siguiente
     final = tmp / "fin.png"
     img, d = lienzo(fecha)
     f = fuente("bold", 84)
-    d.text((80, 760), "Mañana a las 8:00,\nmás bolsa\nen un minuto", font=f, fill=BLANCO, spacing=14)
+    d.text((80, 700), "¿Y tú qué opinas?\nTe leo en\ncomentarios", font=f, fill=BLANCO, spacing=14)
+    d.text((80, 1100), "Mañana a las 8:00, más bolsa en un minuto", font=fuente("regular", 40), fill=GRIS)
+    con_barra(img, total)
     img.save(final)
     lista.append((final, 2.0))
 
