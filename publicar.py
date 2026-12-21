@@ -58,7 +58,8 @@ def main():
     carpeta = Path("salida") / hoy
 
     rid = publicar(media_type="REELS", video_url=f"{BASE}/reel.mp4",
-                   caption=guion["descripcion"], share_to_feed="true")
+                   caption=guion["descripcion"], share_to_feed="true",
+                   **({"cover_url": f"{BASE}/portada.jpg"} if (carpeta / "portada.jpg").exists() else {}))
     print(f"Reel publicado: {rid}")
 
     for img in sorted(carpeta.glob("historia_*.jpg")):

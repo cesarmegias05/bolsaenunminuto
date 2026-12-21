@@ -18,6 +18,52 @@ VOZ = os.environ.get("VOZ_TTS", "es-ES-AlvaroNeural")
 VELOCIDAD = os.environ.get("VELOCIDAD_TTS", "+8%")
 PALABRAS_POR_SUBTITULO = 7
 MERCADOS_PORTADA = ["S&P 500", "Nasdaq", "Euro Stoxx 50", "Nikkei 225"]
+INICIO_SERIE = datetime(2026, 12, 22)   # día 1 de la cuenta
+NARANJA = (255, 140, 0)
+
+
+def portada(hoy, titulo, clave, mercados):
+    """Primer fotograma (y miniatura): DÍA N, titular enorme con una palabra resaltada, velas de fondo."""
+    import random
+    from PIL import Image, ImageDraw
+    from diseno import FONDO, VERDE, ROJO
+    img = Image.new("RGB", (ANCHO, ALTO), FONDO)
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(hoy)
+    precio, x = 1000.0, 40
+    while x < ANCHO - 40:   # velas japonesas decorativas al fondo
+        mov = rnd.uniform(-1, 1.25) * 40
+        color = tuple(int(c * 0.35 + f * 0.65) for c, f in zip(VERDE if mov >= 0 else ROJO, FONDO))
+        y0, y1 = 1650 - (precio - 1000) * 1.2, 1650 - (precio + mov - 1000) * 1.2
+        d.line([(x + 10, min(y0, y1) - 30), (x + 10, max(y0, y1) + 30)], fill=color, width=4)
+        d.rectangle([x, min(y0, y1), x + 20, max(y0, y1) + 6], fill=color)
+        precio += mov
+        x += 38
+    dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1
+    f_dia = fuente("bold", 64)
+    etiqueta = f"DÍA {dia}" if dia > 0 else "BOLSA EN 1 MINUTO"
+    w = d.textlength(etiqueta, font=f_dia)
+    d.rounded_rectangle([(ANCHO - w) / 2 - 30, 300, (ANCHO + w) / 2 + 30, 390], radius=20, fill=ACENTO)
+    d.text(((ANCHO - w) / 2, 310), etiqueta, font=f_dia, fill=(11, 22, 48))
+    f = fuente("bold", 120)
+    y = 470
+    for linea in partir_lineas(d, titulo.upper(), f, ANCHO - 120):
+        w = d.textlength(linea, font=f)
+        xx = (ANCHO - w) / 2
+        for palabra in linea.split():
+            limpia = palabra.strip("¿?¡!.,:").upper()
+            color = NARANJA if clave and limpia == clave.upper().strip("¿?¡!.,:") else BLANCO
+            d.text((xx, y), palabra, font=f, fill=color)
+            xx += d.textlength(palabra + " ", font=f)
+        y += 140
+    sp = next((m for m in mercados if m["nombre"] == "S&P 500"), mercados[0] if mercados else None)
+    if sp:
+        txt = f"{sp['nombre']} {texto_variacion(sp['variacion_pct'])}"
+        f2 = fuente("bold", 64)
+        w = d.textlength(txt, font=f2)
+        d.text(((ANCHO - w) / 2, y + 40), txt, font=f2, fill=color_variacion(sp["variacion_pct"]))
+    d.text((80, ALTO - 285), "@bolsaenunminuto", font=fuente("regular", 30), fill=GRIS)
+    return img
 
 
 async def voz_con_tiempos(texto, ruta_mp3):
@@ -82,7 +128,7 @@ def panel_resumen(d, mercados, top):
 def subtitulo(d, texto):
     f = fuente("bold", 66)
     lineas = partir_lineas(d, texto, f, ANCHO - 200)
-    y = 1330
+    y = 1420
     for linea in lineas:
         w = d.textlength(linea, font=f)
         d.rounded_rectangle([(ANCHO - w) / 2 - 24, y - 8, (ANCHO + w) / 2 + 24, y + 84], radius=16, fill=(0, 0, 0))
@@ -134,8 +180,13 @@ def main():
     fecha = fecha_bonita(hoy)
 
     # Lista de (imagen, duración): portada hasta el primer subtítulo, un fotograma por subtítulo, cierre.
-    lista, m_actual, t = [], None, 0.0
-    escenas = [("", 0.0, trozos[0][1])] + trozos if trozos and trozos[0][1] > 0.05 else trozos
+    img_portada = portada(hoy, guion["titulo_reel"], guion.get("palabra_clave", ""), datos["mercados"])
+    img_portada.save(carpeta / "portada.jpg", quality=92)   # miniatura del reel en Instagram
+    cubierta = tmp / "portada.png"                           # el vídeo usa PNG como el resto de fotogramas
+    img_portada.save(cubierta)
+    lista, m_actual, t = [(cubierta, 1.2)], None, 1.2
+    trozos = [(txt, ini + 1.2, fin + 1.2) for txt, ini, fin in trozos]  # la voz empieza tras la portada
+    escenas = trozos
     for i, (txt, ini, fin) in enumerate(escenas):
         if i > 1:  # la portada se queda en los dos primeros subtítulos
             m_actual = mercado_mencionado(txt, datos["mercados"], m_actual)
@@ -158,7 +209,7 @@ def main():
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "concat", "-safe", "0", "-i", str(concat),
-        "-i", str(mp3), "-af", "apad",
+        "-i", str(mp3), "-af", "adelay=1200|1200,apad",
         "-map", "0:v", "-map", "1:a",
         "-c:v", "libx264", "-preset", "veryfast", "-r", "30", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest",

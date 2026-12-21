@@ -23,7 +23,8 @@ Reglas:
 
 Devuelve JSON con esta forma exacta:
 {
-  "titulo_reel": "gancho corto para la portada, máx. 6 palabras",
+  "titulo_reel": "gancho para la portada en MAYÚSCULAS, máx. 6 palabras, mejor como pregunta o dato llamativo (ej. ¿SE ACABA LA SUBIDA?)",
+  "palabra_clave": "UNA palabra del titulo_reel para resaltar en color",
   "guion_reel": "texto completo para la voz en off",
   "descripcion": "texto del post con 3-5 hashtags al final y la frase 'Contenido informativo, no es asesoramiento financiero.'",
   "historias": [
@@ -109,7 +110,8 @@ def guion_plantilla(datos):
                   "texto": "Uno de los movimientos más destacados de la última sesión.",
                   "mercado": m["nombre"]} for m in ordenados[:3]]
     return {
-        "titulo_reel": "Así cerraron los mercados",
+        "titulo_reel": "¿CÓMO CERRARON LOS MERCADOS?",
+        "palabra_clave": "MERCADOS",
         "guion_reel": " ".join(guion),
         "descripcion": "Resumen de la última sesión en los mercados mundiales en un minuto. "
                        "Contenido informativo, no es asesoramiento financiero. "
