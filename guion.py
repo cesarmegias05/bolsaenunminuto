@@ -1,14 +1,15 @@
 """Paso 2b: convierte los datos del día en guion de reel y textos de historias con Gemini (gratis)."""
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
 
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
-MODELO = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+MODELO = os.environ.get("GEMINI_MODEL", "")
 
 INSTRUCCIONES = """Eres el guionista de @bolsaenunminuto, una cuenta de Instagram en español que explica
 la bolsa mundial en un minuto. Tono cercano, claro y sin tecnicismos innecesarios.
@@ -31,13 +32,32 @@ Devuelve JSON con esta forma exacta:
 Incluye entre 3 y 5 historias con lo más destacado."""
 
 
+def elegir_modelo(cliente):
+    """Usa GEMINI_MODEL si está puesto; si no, el Flash de texto más reciente disponible (gratis)."""
+    if MODELO:
+        return MODELO
+    candidatos = []
+    for m in cliente.models.list():
+        nombre = m.name.removeprefix("models/")
+        acciones = getattr(m, "supported_actions", None) or []
+        if ("flash" in nombre and "generateContent" in acciones
+                and not any(x in nombre for x in ("lite", "image", "tts", "live", "audio", "exp", "preview"))):
+            candidatos.append(nombre)
+    if not candidatos:
+        raise RuntimeError("No encuentro ningún modelo Gemini Flash disponible; pon uno en GEMINI_MODEL")
+    candidatos.sort(key=lambda n: [(1, int(x), "") if x.isdigit() else (0, 0, x) for x in re.split(r"[-.]", n)], reverse=True)
+    return candidatos[0]
+
+
 def main():
     hoy = sys.argv[1] if len(sys.argv) > 1 else datetime.now().strftime("%Y-%m-%d")
     datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
 
     cliente = genai.Client()  # lee la clave de la variable GEMINI_API_KEY
+    modelo = elegir_modelo(cliente)
+    print(f"Modelo: {modelo}")
     respuesta = cliente.models.generate_content(
-        model=MODELO,
+        model=modelo,
         contents=json.dumps(datos, ensure_ascii=False),
         config=types.GenerateContentConfig(
             system_instruction=INSTRUCCIONES,
