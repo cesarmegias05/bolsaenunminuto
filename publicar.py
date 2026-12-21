@@ -2,7 +2,7 @@
 
 Necesita estas variables de entorno (en GitHub van como secretos):
   IG_USER_ID   id de la cuenta de Instagram
-  IG_TOKEN     token de larga duración (Instagram API con inicio de sesión de Instagram)
+  IG_TOKEN     token de usuario del sistema de Meta (no caduca)
   MEDIA_BASE   URL pública donde están los archivos del día (GitHub Pages)
 """
 import json
@@ -15,7 +15,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-API = "https://" + os.environ.get("IG_API_HOST", "graph.instagram.com") + "/" + os.environ.get("IG_API_VERSION", "v25.0")
+API = "https://" + os.environ.get("IG_API_HOST", "graph.facebook.com") + "/" + os.environ.get("IG_API_VERSION", "v25.0")
 USUARIO = os.environ["IG_USER_ID"]
 TOKEN = os.environ["IG_TOKEN"]
 BASE = os.environ["MEDIA_BASE"].rstrip("/")

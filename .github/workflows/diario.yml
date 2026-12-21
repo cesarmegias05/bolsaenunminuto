@@ -64,7 +64,7 @@ jobs:
       TZ: Europe/Madrid
       IG_USER_ID: ${{ secrets.IG_ID }}
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
-      IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.instagram.com' }}
+      IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.facebook.com' }}
       HOY: ${{ needs.generar.outputs.hoy }}
     steps:
       - uses: actions/checkout@v4

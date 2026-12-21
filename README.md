@@ -24,9 +24,8 @@ Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambi
 - Para que además lo publique solo a las 8:00: crear la variable de repositorio `PUBLICAR_AUTO` = `true`
   (Settings → Secrets and variables → Actions → Variables). Requiere repositorio **público** (GitHub Pages gratis) y Pages con Source "GitHub Actions".
 - `publicar.py` sube el reel y las historias con la API de Instagram.
-- `.github/workflows/renovar_token.yml` renueva el token de Instagram (caduca a los 60 días) el 1 y el 15 de cada mes.
+- `.github/workflows/prueba_conexion.yml` comprueba el token sin publicar nada.
 
 ### Secretos (Settings → Secrets and variables → Actions → New repository secret)
 - `GEMINI_API_KEY`: clave de Google AI Studio (imprescindible desde ya)
-- `IG_ID` y `IG_TOKEN`: de la app de Meta, cuando se conecte Instagram
-- `GH_PAT`: token de GitHub con permiso "Secrets: read and write" sobre este repositorio (para renovar `IG_TOKEN`)
+- `IG_ID` y `IG_TOKEN`: ID de la cuenta de Instagram y token de usuario del sistema (SUAT, no caduca) de la app de Meta. Se usa graph.facebook.com.
