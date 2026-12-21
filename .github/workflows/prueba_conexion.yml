@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
-      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_USER_ID: ${{ secrets.IG_ID }}
     steps:
       - name: Buscar la cuenta de Instagram (graph.facebook.com)
         run: |
           [ -n "$IG_TOKEN" ] || { echo "Falta el secreto IG_TOKEN"; exit 1; }
-          [ -n "$IG_USER_ID" ] && echo "IG_USER_ID está puesto (${#IG_USER_ID} cifras)" || echo "Aviso: falta el secreto IG_USER_ID"
+          [ -n "$IG_USER_ID" ] && echo "IG_ID está puesto (${#IG_USER_ID} cifras)" || echo "Aviso: falta el secreto IG_ID"
           q() { echo "== $1"; curl -s "https://graph.facebook.com/v25.0/$1&access_token=$IG_TOKEN" | sed "s/$IG_TOKEN/***/g"; echo; }
           q "me?fields=id,name"
           q "me/accounts?fields=name,instagram_business_account{id,username}"
@@ -24,7 +24,7 @@ jobs:
       - name: Probar
         run: |
           [ -n "$IG_TOKEN" ] || { echo "Falta el secreto IG_TOKEN"; exit 1; }
-          [ -n "$IG_USER_ID" ] || echo "Aviso: falta el secreto IG_USER_ID"
+          [ -n "$IG_USER_ID" ] || echo "Aviso: falta el secreto IG_ID"
           ok=0
           for host in graph.instagram.com graph.facebook.com; do
             echo "== $host /me"

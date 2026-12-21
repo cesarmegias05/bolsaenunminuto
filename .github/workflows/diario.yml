@@ -62,7 +62,7 @@ jobs:
       id-token: write
     env:
       TZ: Europe/Madrid
-      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_USER_ID: ${{ secrets.IG_ID }}
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
       IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.instagram.com' }}
       HOY: ${{ needs.generar.outputs.hoy }}

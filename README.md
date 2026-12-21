@@ -28,5 +28,5 @@ Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambi
 
 ### Secretos (Settings → Secrets and variables → Actions → New repository secret)
 - `GEMINI_API_KEY`: clave de Google AI Studio (imprescindible desde ya)
-- `IG_USER_ID` y `IG_TOKEN`: de la app de Meta, cuando se conecte Instagram
+- `IG_ID` y `IG_TOKEN`: de la app de Meta, cuando se conecte Instagram
 - `GH_PAT`: token de GitHub con permiso "Secrets: read and write" sobre este repositorio (para renovar `IG_TOKEN`)
