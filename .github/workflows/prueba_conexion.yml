@@ -11,6 +11,16 @@ jobs:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
     steps:
+      - name: Buscar la cuenta de Instagram (graph.facebook.com)
+        run: |
+          [ -n "$IG_TOKEN" ] || { echo "Falta el secreto IG_TOKEN"; exit 1; }
+          [ -n "$IG_USER_ID" ] && echo "IG_USER_ID está puesto (${#IG_USER_ID} cifras)" || echo "Aviso: falta el secreto IG_USER_ID"
+          q() { echo "== $1"; curl -s "https://graph.facebook.com/v25.0/$1&access_token=$IG_TOKEN" | sed "s/$IG_TOKEN/***/g"; echo; }
+          q "me?fields=id,name"
+          q "me/accounts?fields=name,instagram_business_account{id,username}"
+          q "me/businesses?fields=name,owned_instagram_accounts{id,username},instagram_business_accounts{id,username}"
+          q "me/assigned_business_asset_groups?fields=name"
+          q "me/instagram_accounts?fields=id,username"
       - name: Probar
         run: |
           [ -n "$IG_TOKEN" ] || { echo "Falta el secreto IG_TOKEN"; exit 1; }
