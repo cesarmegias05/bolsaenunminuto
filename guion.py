@@ -33,31 +33,35 @@ Devuelve JSON con esta forma exacta:
 Incluye entre 3 y 5 historias con lo más destacado."""
 
 
+def _orden(nombre):
+    return [(1, int(x), "") if x.isdigit() else (0, 0, x) for x in re.split(r"[-.]", nombre)]
+
+
 def modelos_candidatos(cliente):
-    """GEMINI_MODEL si está puesto; si no, los Flash de texto disponibles, del más reciente al más antiguo."""
+    """GEMINI_MODEL si está puesto; si no, los 2 Flash y los 2 Flash-Lite más recientes (todos gratis)."""
     if MODELO:
         return [MODELO]
-    candidatos = []
+    flash, lite = [], []
     for m in cliente.models.list():
         nombre = m.name.removeprefix("models/")
         acciones = getattr(m, "supported_actions", None) or []
-        if ("flash" in nombre and "generateContent" in acciones
-                and not any(x in nombre for x in ("lite", "image", "tts", "live", "audio", "exp", "preview"))):
-            candidatos.append(nombre)
-    if not candidatos:
-        raise RuntimeError("No encuentro ningún modelo Gemini Flash disponible; pon uno en GEMINI_MODEL")
-    candidatos.sort(key=lambda n: [(1, int(x), "") if x.isdigit() else (0, 0, x) for x in re.split(r"[-.]", n)], reverse=True)
-    return candidatos[:3]
+        if "flash" not in nombre or "generateContent" not in acciones:
+            continue
+        if any(x in nombre for x in ("image", "tts", "live", "audio", "exp", "preview")):
+            continue
+        (lite if "lite" in nombre else flash).append(nombre)
+    flash.sort(key=_orden, reverse=True)
+    lite.sort(key=_orden, reverse=True)
+    return flash[:2] + lite[:2]
 
 
 def generar(cliente, contenido):
-    """Prueba cada modelo hasta 3 veces; si Gemini está saturado (429/503) espera y reintenta."""
-    ultimo_error = None
+    """Prueba cada modelo 2 veces; si Gemini está saturado (429/5xx) espera y pasa al siguiente."""
     for modelo in modelos_candidatos(cliente):
-        for intento in range(3):
+        for intento in range(2):
             try:
                 print(f"Modelo: {modelo} (intento {intento + 1})")
-                return cliente.models.generate_content(
+                respuesta = cliente.models.generate_content(
                     model=modelo,
                     contents=contenido,
                     config=types.GenerateContentConfig(
@@ -66,12 +70,53 @@ def generar(cliente, contenido):
                         temperature=0.7,
                     ),
                 )
+                return json.loads(respuesta.text)
             except errors.APIError as e:
-                ultimo_error = e
+                print(f"  Gemini: {e.code} {e.status}")
                 if e.code not in (429, 500, 503):
-                    break  # error que no se arregla esperando: probar el siguiente modelo
-                time.sleep(30 * (intento + 1))
-    raise RuntimeError(f"Gemini no respondió: {ultimo_error}")
+                    break
+                time.sleep(20 * (intento + 1))
+            except json.JSONDecodeError:
+                print("  Respuesta no válida, reintento")
+    return None
+
+
+def _cifra(m):
+    signo = "sube" if m["variacion_pct"] >= 0 else "baja"
+    return f"{m['nombre']} {signo} un {abs(m['variacion_pct']):.1f} por ciento".replace(".", ",")
+
+
+def guion_plantilla(datos):
+    """Plan B sin IA: guion y historias montados solo con los datos de mercado."""
+    mercados = {m["nombre"]: m for m in datos["mercados"]}
+    def grupo(nombres):
+        return ", ".join(_cifra(mercados[n]) for n in nombres if n in mercados)
+    ordenados = sorted(datos["mercados"], key=lambda m: abs(m["variacion_pct"]), reverse=True)
+    estrella = ordenados[0] if ordenados else None
+    guion = ["Buenos días, esto es la bolsa en un minuto."]
+    if g := grupo(["S&P 500", "Nasdaq", "Dow Jones"]):
+        guion.append(f"En Wall Street, {g}.")
+    if g := grupo(["Euro Stoxx 50", "IBEX 35", "DAX"]):
+        guion.append(f"En Europa, {g}.")
+    if g := grupo(["Nikkei 225", "Hang Seng"]):
+        guion.append(f"En Asia, {g}.")
+    if g := grupo(["Oro", "Petróleo Brent", "Bitcoin"]):
+        guion.append(f"En materias primas y cripto, {g}.")
+    if estrella:
+        guion.append(f"El movimiento más fuerte es el de {estrella['nombre']}.")
+    guion.append("Esto ha sido todo. Síguenos para el resumen de mañana a las ocho.")
+    historias = [{"titular": f"{m['nombre']}: {m['variacion_pct']:+.1f}%".replace(".", ","),
+                  "texto": "Uno de los movimientos más destacados de la última sesión.",
+                  "mercado": m["nombre"]} for m in ordenados[:3]]
+    return {
+        "titulo_reel": "Así cerraron los mercados",
+        "guion_reel": " ".join(guion),
+        "descripcion": "Resumen de la última sesión en los mercados mundiales en un minuto. "
+                       "Contenido informativo, no es asesoramiento financiero. "
+                       "#bolsa #mercados #wallstreet #inversion #economia",
+        "historias": historias,
+        "plantilla": True,
+    }
 
 
 def main():
@@ -79,8 +124,10 @@ def main():
     datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
 
     cliente = genai.Client()  # lee la clave de la variable GEMINI_API_KEY
-    respuesta = generar(cliente, json.dumps(datos, ensure_ascii=False))
-    guion = json.loads(respuesta.text)
+    guion = generar(cliente, json.dumps(datos, ensure_ascii=False))
+    if guion is None:
+        print("Aviso: Gemini no disponible, uso el guion por plantilla")
+        guion = guion_plantilla(datos)
     salida = Path("datos") / f"{hoy}-guion.json"
     salida.write_text(json.dumps(guion, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Guardado {salida}")
