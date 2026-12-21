@@ -1,0 +1,89 @@
+# Cada mañana de martes a sábado (resumen de la sesión de lunes a viernes):
+# recoge datos, escribe el guion y genera historias y reel.
+# Si la variable del repositorio PUBLICAR_AUTO vale "true", además lo publica en Instagram a las 8:00 (Madrid).
+# Mientras no, el contenido queda para descargar en la pestaña Actions (apartado "Artifacts").
+name: Contenido diario
+
+on:
+  schedule:
+    - cron: "15 5 * * 2-6"   # 5:15 UTC = 6:15 (invierno) / 7:15 (verano) en Madrid
+  workflow_dispatch:
+
+concurrency: diario
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      TZ: Europe/Madrid
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    outputs:
+      hoy: ${{ steps.fecha.outputs.hoy }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter
+          pip install -r requirements.txt
+      - id: fecha
+        run: echo "hoy=$(date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Recoger datos
+        run: python recoger.py
+      - name: Escribir guion
+        run: python guion.py
+      - name: Generar historias y reel
+        run: |
+          python historias.py
+          python reel.py
+      - name: Guardar contenido
+        uses: actions/upload-artifact@v4
+        with:
+          name: contenido-${{ steps.fecha.outputs.hoy }}
+          path: |
+            datos/
+            salida/${{ steps.fecha.outputs.hoy }}/*.jpg
+            salida/${{ steps.fecha.outputs.hoy }}/reel.mp4
+
+  publicar:
+    needs: generar
+    if: vars.PUBLICAR_AUTO == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      TZ: Europe/Madrid
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      HOY: ${{ needs.generar.outputs.hoy }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: contenido-${{ needs.generar.outputs.hoy }}
+      - name: Preparar archivos públicos
+        run: mkdir -p publico && cp salida/$HOY/*.jpg salida/$HOY/reel.mp4 publico/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publico
+      - name: Subir a GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4
+      - name: Esperar a las 8:00 (hora de Madrid)
+        if: github.event_name == 'schedule'
+        run: |
+          objetivo=$(date -d "today 08:00" +%s); ahora=$(date +%s)
+          [ "$objetivo" -gt "$ahora" ] && sleep $((objetivo - ahora)) || true
+      - name: Publicar en Instagram
+        env:
+          MEDIA_BASE: ${{ steps.pages.outputs.page_url }}
+        run: python publicar.py "$HOY"
