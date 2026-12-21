@@ -39,3 +39,27 @@ jobs:
             fi
           done
           [ $ok = 1 ] || { echo "Ningún host aceptó la cuenta"; exit 1; }
+
+  pages:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Variable PUBLICAR_AUTO
+        run: echo "PUBLICAR_AUTO=${{ vars.PUBLICAR_AUTO }}"
+      - name: Preparar archivo de prueba
+        run: mkdir publico && echo "ok bolsaenunminuto" > publico/prueba.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publico
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Comprobar que se ve desde fuera
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -sf "${{ steps.pages.outputs.page_url }}prueba.txt" && { echo "PAGES FUNCIONA: ${{ steps.pages.outputs.page_url }}"; exit 0; }
+            sleep 10
+          done
+          echo "Pages no responde"; exit 1
