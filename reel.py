@@ -217,11 +217,17 @@ def main():
     concat.write_text("".join(f"file '{p.resolve()}'\nduration {dur:.3f}\n" for p, dur in lista)
                       + f"file '{final.resolve()}'\n", encoding="utf-8")
     salida = carpeta / "reel.mp4"
+    musica = Path(__file__).parent / "musica.mp3"
+    if musica.exists():  # voz + música de fondo bajita (en bucle)
+        audio = ["-i", str(mp3), "-stream_loop", "-1", "-i", str(musica), "-filter_complex",
+                 "[1:a]adelay=1200|1200,apad[v];[2:a]volume=0.12[m];[v][m]amix=inputs=2:duration=first:normalize=0[a]",
+                 "-map", "0:v", "-map", "[a]"]
+    else:
+        audio = ["-i", str(mp3), "-af", "adelay=1200|1200,apad", "-map", "0:v", "-map", "1:a"]
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "concat", "-safe", "0", "-i", str(concat),
-        "-i", str(mp3), "-af", "adelay=1200|1200,apad",
-        "-map", "0:v", "-map", "1:a",
+        *audio,
         "-c:v", "libx264", "-preset", "veryfast", "-r", "30", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest",
         "-movflags", "+faststart", str(salida),
