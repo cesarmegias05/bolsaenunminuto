@@ -15,7 +15,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-API = "https://graph.instagram.com/" + os.environ.get("IG_API_VERSION", "v25.0")
+API = "https://" + os.environ.get("IG_API_HOST", "graph.instagram.com") + "/" + os.environ.get("IG_API_VERSION", "v25.0")
 USUARIO = os.environ["IG_USER_ID"]
 TOKEN = os.environ["IG_TOKEN"]
 BASE = os.environ["MEDIA_BASE"].rstrip("/")

@@ -1,0 +1,31 @@
+# Comprueba que el token de Instagram funciona, sin publicar nada.
+name: Probar conexión con Instagram
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+    steps:
+      - name: Probar
+        run: |
+          [ -n "$IG_TOKEN" ] || { echo "Falta el secreto IG_TOKEN"; exit 1; }
+          [ -n "$IG_USER_ID" ] || echo "Aviso: falta el secreto IG_USER_ID"
+          ok=0
+          for host in graph.instagram.com graph.facebook.com; do
+            echo "== $host /me"
+            curl -s "https://$host/v25.0/me?fields=id,username,name&access_token=$IG_TOKEN" | sed "s/$IG_TOKEN/***/g"; echo
+            if [ -n "$IG_USER_ID" ]; then
+              echo "== $host /IG_USER_ID"
+              r=$(curl -s "https://$host/v25.0/$IG_USER_ID?fields=id,username&access_token=$IG_TOKEN")
+              echo "$r" | sed "s/$IG_TOKEN/***/g"
+              echo "$r" | grep -q '"username"' && { echo "FUNCIONA con $host"; ok=1; }
+              echo "== $host límite de publicación"
+              curl -s "https://$host/v25.0/$IG_USER_ID/content_publishing_limit?fields=quota_usage,config&access_token=$IG_TOKEN" | sed "s/$IG_TOKEN/***/g"; echo
+            fi
+          done
+          [ $ok = 1 ] || { echo "Ningún host aceptó la cuenta"; exit 1; }
