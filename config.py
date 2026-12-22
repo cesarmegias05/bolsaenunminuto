@@ -16,6 +16,16 @@ MERCADOS = {
     "EURUSD=X": "Euro/Dólar",
 }
 
+# Índices de las historias de la tarde (sesión europea)
+EUROPA = {
+    "^IBEX": "IBEX 35",
+    "^STOXX50E": "Euro Stoxx 50",
+    "^GDAXI": "DAX",
+    "^FCHI": "CAC 40",
+    "^FTSE": "FTSE 100",
+    "FTSEMIB.MI": "FTSE MIB",
+}
+
 # Fuentes RSS de noticias (se pueden añadir o quitar)
 FEEDS = {
     "Expansión Mercados": "https://e00-expansion.uecdn.es/rss/mercados.xml",

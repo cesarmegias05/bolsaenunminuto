@@ -52,8 +52,24 @@ def publicar(**campos):
     return llamar("POST", f"{USUARIO}/media_publish", creation_id=contenedor)["id"]
 
 
+def publicar_historias(carpeta):
+    publicadas = 0
+    for img in sorted(carpeta.glob("historia_*.jpg")):
+        try:
+            hid = publicar(media_type="STORIES", image_url=f"{BASE}/{img.name}")
+            print(f"Historia {img.name} publicada: {hid}")
+            publicadas += 1
+        except RuntimeError as e:  # una historia fallida no tumba el resto
+            print(f"Aviso: {e}")
+    return publicadas
+
+
 def main():
     hoy = sys.argv[1] if len(sys.argv) > 1 else datetime.now().strftime("%Y-%m-%d")
+    if "--solo-historias" in sys.argv:
+        if not publicar_historias(Path("salida") / hoy):
+            sys.exit("No se ha publicado ninguna historia")
+        return
     guion = json.loads((Path("datos") / f"{hoy}-guion.json").read_text(encoding="utf-8"))
     carpeta = Path("salida") / hoy
 
@@ -62,12 +78,7 @@ def main():
                    **({"cover_url": f"{BASE}/portada.jpg"} if (carpeta / "portada.jpg").exists() else {}))
     print(f"Reel publicado: {rid}")
 
-    for img in sorted(carpeta.glob("historia_*.jpg")):
-        try:
-            hid = publicar(media_type="STORIES", image_url=f"{BASE}/{img.name}")
-            print(f"Historia {img.name} publicada: {hid}")
-        except RuntimeError as e:  # una historia fallida no tumba el resto
-            print(f"Aviso: {e}")
+    publicar_historias(carpeta)
 
 
 if __name__ == "__main__":

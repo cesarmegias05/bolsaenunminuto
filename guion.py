@@ -64,7 +64,7 @@ def modelos_candidatos(cliente):
     return flash[:2] + lite[:2]
 
 
-def generar(cliente, contenido):
+def generar(cliente, contenido, instrucciones=INSTRUCCIONES):
     """Prueba cada modelo 2 veces; si Gemini está saturado (429/5xx) espera y pasa al siguiente."""
     for modelo in modelos_candidatos(cliente):
         for intento in range(2):
@@ -74,7 +74,7 @@ def generar(cliente, contenido):
                     model=modelo,
                     contents=contenido,
                     config=types.GenerateContentConfig(
-                        system_instruction=INSTRUCCIONES,
+                        system_instruction=instrucciones,
                         response_mime_type="application/json",
                         temperature=0.7,
                     ),
