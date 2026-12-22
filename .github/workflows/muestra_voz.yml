@@ -34,7 +34,7 @@ jobs:
               voz._ffmpeg("-i", wav, "-c:a", "libopus", "-b:a", "64k", n + ".ogg")
               vuelca(n + ".ogg", Path(n + ".ogg").read_bytes())
           from google import genai
-          c = genai.Client()
+          c = genai.Client(http_options={"api_version": "v1beta"})
           try:
               for i, x in enumerate(c.voices.list(language_code=["es-ES"], page_size=100)):
                   print("VOZLISTA", x.model_dump_json(exclude_none=True)[:600])

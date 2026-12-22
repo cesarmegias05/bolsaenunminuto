@@ -31,7 +31,7 @@ def _duracion(ruta):
 def voz_gemini(texto, ruta, voz=VOZ_GEMINI):
     """Devuelve True si ha podido generar el audio con Gemini."""
     from google import genai
-    cliente = genai.Client()
+    cliente = genai.Client(http_options={"api_version": "v1beta"})
     entrada_tts = [{"type": "user_input", "content": [{
         "type": "text", "text": texto.replace("S&P", "ese an pi"),
         "annotations": [{"type": "speech_metadata", "style": ESTILO}]}]}]
@@ -115,7 +115,7 @@ def tiempos_palabras(texto, ruta):
                                        "-ar", "16000", "-ac", "1", "-"])
         onda = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
         segmentos, _ = WhisperModel(MODELO_WHISPER, compute_type="int8").transcribe(
-            onda, language="es", word_timestamps=True, initial_prompt=texto[:200])
+            onda, language="es", word_timestamps=True, condition_on_previous_text=False)
         oidas = [(w.word, w.start, w.end) for s in segmentos for w in s.words]
         print("Oído:", " ".join(o[0].strip() for o in oidas))
     except Exception as e:  # sin Whisper, reparto proporcional a la longitud de las palabras
