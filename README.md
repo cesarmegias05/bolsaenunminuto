@@ -3,9 +3,17 @@
 Cada mañana (en la nube, con GitHub Actions):
 1. `python recoger.py` → datos de mercado (yfinance) y titulares (RSS) en `datos/AAAA-MM-DD.json`
 2. `python guion.py` → guion del reel, descripción e historias con Gemini en `datos/AAAA-MM-DD-guion.json`
-3. `python historias.py` → imágenes de historias y `python reel.py` → reel con voz (edge-tts) en `salida/AAAA-MM-DD/`
-   (`python reel.py --prueba` monta el reel sin voz, para probar sin conexión). Necesita ffmpeg instalado.
-4. (paso 4, pendiente) publicar en Instagram
+3. `python historias.py` → imágenes de historias y `python reel.py` → reel en `salida/AAAA-MM-DD/`
+4. `python publicar.py` → publica en Instagram
+
+## Cómo se hace el reel
+- `voz.py`: voz de España de Gemini TTS (gratis; límite diario pequeño). Si falla, usa edge-tts. Whisper mide cuándo suena cada palabra.
+  Para cambiar de voz: variable `VOZ_GEMINI` (por defecto `es-es-training-11`, hombre; `es-es-commercial-7`, mujer).
+- `escena.py`: decide qué se enseña según lo que dice la voz (índice, región, cifra…) y agrupa los subtítulos.
+- `plantilla/plantilla.html`: todo el diseño y las animaciones (reel, portada e historias). `render.py` la dibuja con Chrome.
+- `fondos/*.mp4`: fondos 3D en bucle. Se crean con `fondos/generar/` (solo si se quieren cambiar).
+- Pruebas: `python reel.py --prueba` (sin voz) y `--misma-voz` (rehace la imagen con la voz ya grabada).
+- **Probar en la nube sin publicar**: Actions → "Probar reel (sin publicar)".
 
 ## Probar en tu ordenador
 ```
