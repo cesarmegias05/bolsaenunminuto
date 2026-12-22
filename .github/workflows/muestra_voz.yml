@@ -3,45 +3,15 @@ on:
   push:
     branches: [claude/project-thread-goslx9]
     paths: [.github/workflows/muestra_voz.yml]
-permissions: {contents: read, actions: read}
+permissions: {contents: read}
 jobs:
   voz:
     runs-on: ubuntu-latest
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          pip install -q -r requirements.txt faster-whisper
-          gh run download 50985696770 -n contenido-2026-12-22 -D ayer
-      - run: |
-          cat > m.py <<'P'
-          import json, base64, subprocess, voz
-          from pathlib import Path
-          def vuelca(n, b):
-              s = base64.b64encode(b).decode()
-              for i in range(0, len(s), 4000): print(f"@@{n}@@{s[i:i+4000]}")
-          for f in Path("ayer/datos").glob("*.json"): vuelca(f.name, f.read_bytes())
-          texto = json.loads(Path("ayer/datos/2026-12-22-guion.json").read_text())["guion_reel"]
-          def prueba(n, ok, wav):
-              if not ok: return print("SIN VOZ", n)
-              tt = voz.tiempos_palabras(texto, wav)
-              vuelca(n + ".json", json.dumps(tt).encode())
-              voz._ffmpeg("-i", wav, "-c:a", "libopus", "-b:a", "64k", n + ".ogg")
-              vuelca(n + ".ogg", Path(n + ".ogg").read_bytes())
-          from google import genai
-          c = genai.Client(http_options={"api_version": "v1beta"})
-          try:
-              for i, x in enumerate(c.voices.list(language_code=["es-ES"], page_size=100)):
-                  print("VOZLISTA", x.model_dump_json(exclude_none=True)[:600])
-                  if i > 90: break
-          except Exception as e: print("VOZLISTA error", e)
-          for v in ["Charon"]:
-              prueba(v, voz.voz_gemini(texto, v + ".wav", v), v + ".wav")
-          voz.voz_edge(texto, "edge.mp3"); prueba("edge", True, "edge.mp3")
-          P
-          python m.py
+          for q in "language_code=es-ES" "region_code=ES&language_code=es"; do
+            echo "VOZLISTA $q"
+            curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/voices?$q&page_size=100" | jq -c '.voices[]? // .' | cut -c1-700 | sed 's/^/VOZLISTA /' | head -60
+          done
