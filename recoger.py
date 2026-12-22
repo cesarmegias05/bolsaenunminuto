@@ -19,13 +19,14 @@ def datos_mercado():
             print(f"Aviso: sin datos para {nombre}")
             continue
         ultimo, anterior = float(serie.iloc[-1]), float(serie.iloc[-2])
+        dec = 4 if ultimo < 10 else 2   # las divisas necesitan más decimales
         resultado.append({
             "nombre": nombre,
             "simbolo": simbolo,
-            "cierre": round(ultimo, 2),
+            "cierre": round(ultimo, dec),
             "variacion_pct": round((ultimo / anterior - 1) * 100, 2),
             "fecha": serie.index[-1].strftime("%Y-%m-%d"),
-            "ultimos_7d": [round(float(v), 2) for v in serie.tolist()],
+            "ultimos_7d": [round(float(v), dec) for v in serie.tolist()],
         })
     return resultado
 

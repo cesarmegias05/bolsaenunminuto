@@ -7,14 +7,14 @@ name: Contenido diario
 on:
   schedule:
     - cron: "15 5 * * 2-6"   # 5:15 UTC = 6:15 (invierno) / 7:15 (verano) en Madrid
-  workflow_dispatch:
+  workflow_dispatch:          # OJO: a mano también publica. Para probar sin publicar: prueba_reel.yml
 
 concurrency: diario
 
 jobs:
   generar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     env:
@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependencias
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -r requirements.txt
       - id: fecha
         run: echo "hoy=$(date +%F)" >> "$GITHUB_OUTPUT"

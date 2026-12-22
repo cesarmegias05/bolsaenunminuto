@@ -1,0 +1,46 @@
+# Genera el reel y las historias de hoy SIN publicar nada. Se descargan en "Artifacts".
+name: Probar reel (sin publicar)
+
+on:
+  workflow_dispatch:
+    inputs:
+      voz:
+        description: "Voz de Gemini (vacío = la habitual)"
+        default: ""
+  push:
+    branches: ["claude/**"]
+    paths: ["**.py", "plantilla/**", "requirements.txt", ".github/workflows/prueba_reel.yml"]
+
+concurrency:
+  group: prueba-reel
+  cancel-in-progress: true
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      TZ: Europe/Madrid
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      VOZ_GEMINI: ${{ inputs.voz }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+      - run: python recoger.py
+      - run: python guion.py
+      - run: python historias.py
+      - run: python reel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prueba
+          path: |
+            datos/
+            salida/*/*.jpg
+            salida/*/reel.mp4
