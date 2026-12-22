@@ -11,8 +11,6 @@ on:
         description: "Publicarlas en Instagram"
         type: boolean
         default: false
-  push:   # TEMPORAL: prueba antes de fusionar
-    branches: [claude/project-thread-yki09n]
 
 concurrency: europa
 
