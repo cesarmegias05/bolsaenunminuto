@@ -11,8 +11,9 @@ import time
 import unicodedata
 from pathlib import Path
 
-VOZ_GEMINI = os.environ.get("VOZ_GEMINI") or "Charon"
-MODELOS_TTS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-3.8-flash-lite-tts"]
+# Voz de España del catálogo de Gemini. Otra opción: es-es-commercial-7 (mujer, enérgica)
+VOZ_GEMINI = os.environ.get("VOZ_GEMINI") or "es-es-training-11"
+MODELOS_TTS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
 VOZ_EDGE = os.environ.get("VOZ_TTS") or "es-ES-AlvaroNeural"
 MODELO_WHISPER = "small"
 
