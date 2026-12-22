@@ -3,9 +3,9 @@
 Orden: Gemini TTS con la voz elegida -> si no responde, edge-tts (la voz de siempre).
 """
 import asyncio
+import base64
 import difflib
 import os
-import re
 import subprocess
 import time
 import unicodedata
@@ -16,19 +16,7 @@ MODELOS_TTS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-3
 VOZ_EDGE = os.environ.get("VOZ_TTS") or "es-ES-AlvaroNeural"
 MODELO_WHISPER = "small"
 
-ESTILO = """Lee en voz alta la transcripción de abajo. No leas estas indicaciones.
-
-# Personaje
-Presentador de España de unos 30 años que cuenta la bolsa en Instagram, como quien se lo explica a un amigo.
-
-# Indicaciones
-- Español de España, acento peninsular neutro. "S&P 500" se dice "ese an pe quinientos".
-- Ritmo ágil y conversado, sin pausas largas, entonación variada. Nada de locutor de anuncio ni de lectura plana.
-- La primera frase engancha: con energía. Marca un poco las cifras importantes.
-- La pregunta final, cercana y con curiosidad de verdad.
-
-# Transcripción
-"""
+ESTILO = "conversational and engaging, like explaining the news to a friend, brisk pace, lively natural intonation"
 
 
 def _ffmpeg(*args):
@@ -43,22 +31,21 @@ def _duracion(ruta):
 def voz_gemini(texto, ruta, voz=VOZ_GEMINI):
     """Devuelve True si ha podido generar el audio con Gemini."""
     from google import genai
-    from google.genai import types
     cliente = genai.Client()
-    config = types.GenerateContentConfig(
-        response_modalities=["AUDIO"],
-        speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
-            prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voz))))
+    entrada_tts = [{"type": "user_input", "content": [{
+        "type": "text", "text": texto.replace("S&P", "ese an pi"),
+        "annotations": [{"type": "speech_metadata", "style": ESTILO}]}]}]
     for modelo in MODELOS_TTS:
         for intento in range(2):
             try:
                 print(f"Voz: {modelo} / {voz} (intento {intento + 1})")
-                r = cliente.models.generate_content(model=modelo, contents=ESTILO + texto, config=config)
-                parte = r.candidates[0].content.parts[0].inline_data
+                r = cliente.interactions.create(
+                    model=modelo, input=entrada_tts, response_format={"type": "audio"},
+                    generation_config={"speech_config": [{"voice": voz}]})
+                datos = base64.b64decode(r.output_audio.data)
                 crudo = Path(ruta).with_suffix(".crudo")
-                crudo.write_bytes(parte.data)
-                hz = re.search(r"rate=(\d+)", parte.mime_type or "")
-                entrada = [] if parte.data[:4] == b"RIFF" else ["-f", "s16le", "-ar", hz[1] if hz else "24000", "-ac", "1"]
+                crudo.write_bytes(datos)
+                entrada = [] if datos[:4] == b"RIFF" else ["-f", "s16le", "-ar", "24000", "-ac", "1"]
                 # recorta silencios largos y nivela el volumen
                 _ffmpeg(*entrada, "-i", crudo, "-af",
                         "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:"
@@ -122,9 +109,13 @@ def tiempos_palabras(texto, ruta):
     palabras, total = texto.split(), _duracion(ruta)
     oidas = []
     try:
+        import numpy as np
         from faster_whisper import WhisperModel
+        pcm = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(ruta), "-f", "s16le",
+                                       "-ar", "16000", "-ac", "1", "-"])
+        onda = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
         segmentos, _ = WhisperModel(MODELO_WHISPER, compute_type="int8").transcribe(
-            str(ruta), language="es", word_timestamps=True, initial_prompt=texto[:200])
+            onda, language="es", word_timestamps=True, initial_prompt=texto[:200])
         oidas = [(w.word, w.start, w.end) for s in segmentos for w in s.words]
         print("Oído:", " ".join(o[0].strip() for o in oidas))
     except Exception as e:  # sin Whisper, reparto proporcional a la longitud de las palabras
