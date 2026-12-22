@@ -125,10 +125,10 @@ def crear_grupos(palabras, escenas):
         color = None
         if "%" in w["t"] and e["tipo"] == "mercado":
             color = "sube" if e["m"]["variacion_pct"] >= 0 else "baja"
-        if actual and actual[0]["libre"] != libre:
+        if actual and (actual[0]["libre"] != libre or (libre and actual[0]["esc"] != e["ini"])):
             grupos.append(actual)
             actual = []
-        actual.append({"t": w["t"].rstrip(",.;:"), "ini": w["ini"], "fin": w["fin"], "c": color, "libre": libre})
+        actual.append({"t": w["t"].rstrip(",.;:"), "ini": w["ini"], "fin": w["fin"], "c": color, "libre": libre, "esc": e["ini"]})
         largo = sum(len(p["t"]) + 1 for p in actual)
         sig = palabras[i + 1]["t"] if i + 1 < len(palabras) else ""
         if re.search(r"[,.;:!?…]$", w["t"]):

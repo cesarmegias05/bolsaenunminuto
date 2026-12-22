@@ -25,7 +25,7 @@ PARTES = [
     ("y, sobre todo, por qué. Sin tecnicismos y sin humo.", {"tipo": "libre", "fondo": "velas"}),
     ("Y en historias, lo más destacado del día.", {"tipo": "muestras", "fondo": "eeuu"}),
     ("Un minuto con el café, y ya estás al día.", {"tipo": "cifra", "cifra": "1 MIN", "fondo": "asia"}),
-    ("Síguenos, y te lo contamos.", {"tipo": "fin", "fondo": "velas", "titulo": "Síguenos", "clave": "síguenos",
+    ("Síguenos, y te lo contamos.", {"tipo": "fin", "fondo": "velas", "titulo": "Síguenos", "clave": "-",
                                     "texto": "Y entiende la bolsa en un minuto", "cta": "@bolsaenunminuto"}),
 ]
 TEXTO = " ".join(frase for frase, _ in PARTES)

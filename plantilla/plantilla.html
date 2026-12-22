@@ -26,7 +26,7 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 .dia{display:inline-block;background:var(--oro);color:#0b1630;font-weight:900;font-size:56px;padding:14px 34px;border-radius:20px;margin-bottom:44px}
 .est{display:inline-flex;align-items:center;gap:20px;font-weight:900;font-size:62px;margin-top:48px;padding:22px 38px;border-radius:28px;background:#0a1532e0;border:2px solid #ffffff24}
 .cifra{font-weight:900;font-size:400px;letter-spacing:-.05em;font-stretch:80%;line-height:1;text-align:center;color:var(--oro);text-shadow:0 20px 80px #000d,0 4px 10px #0008}
-.fin{text-align:center}.fin .tit{font-size:148px}.fin p{font-size:50px;font-weight:700;margin-top:50px;line-height:1.3;text-shadow:0 2px 16px #000}.fin .cta{display:inline-block;margin-top:60px;background:var(--oro);color:#0b1630;font-weight:900;font-size:56px;padding:28px 48px;border-radius:30px}
+.e-fin{text-align:center}.e-fin .tit{font-size:148px}.e-fin p{font-size:50px;font-weight:700;margin-top:50px;line-height:1.3;text-shadow:0 2px 16px #000}.e-fin .cta{display:inline-block;margin-top:60px;background:var(--oro);color:#0b1630;font-weight:900;font-size:56px;padding:28px 48px;border-radius:30px}
 .pie{text-align:center;font-weight:800;font-size:64px;text-shadow:0 2px 16px #000}
 .signo{display:flex;justify-content:center;font-size:620px}.signo .fl{filter:drop-shadow(0 0 70px currentColor)}
 .muestras{height:800px;position:relative}.muestras img{position:absolute;left:50%;top:0;width:430px;margin-left:-215px;border-radius:34px;border:3px solid #ffffff3a;box-shadow:0 30px 80px #000c}
@@ -68,7 +68,7 @@ fin:e=>`<div class="tit">${titular(e.titulo||'¿Tú qué opinas?',e.clave||'opin
   h_noticia:e=>`<div class="tit">${titular(e.titular,'')}</div><div class="txt">${x(e.texto)}</div>${e.m?`<div style="height:56px"></div>${panel(e.m,190)}`:''}`};
 function encoge(n,ancho,min=40){let s=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>ancho&&s>min)n.style.fontSize=(s-=3)+'px'}
 window.preparar=async d=>{D=d;await document.fonts.load('900 40px Archivo');$('#marca span').textContent=d.fecha;
-  nodos=d.escenas.map(e=>{const n=document.createElement('div');n.className='esc '+e.tipo+(e.tipo[1]==='_'?' h':'');n.innerHTML=HTML[e.tipo](e);$('#esc').append(n);
+  nodos=d.escenas.map(e=>{const n=document.createElement('div');n.className='esc e-'+e.tipo+(e.tipo[1]==='_'?' h':'');n.innerHTML=HTML[e.tipo](e);$('#esc').append(n);
     n.querySelectorAll('.tit,.pct,.nom,.cifra').forEach(q=>encoge(q,q.closest('.panel')?808:920));
     const zona=e.tipo[1]==='_'?[320,1610]:[340,1180],tt=n.querySelector('.tit');
     for(let z=118;e.tipo[1]==='_'&&n.offsetHeight>zona[1]-zona[0]&&z>76;)tt.style.fontSize=(z-=4)+'px';const alto=n.offsetHeight;
@@ -83,13 +83,13 @@ const ruta=(f,t)=>`${D.fondos}/${f}/${String(Math.floor(t*30+1e-6)%D.nfondo+1).p
 window.cuadro=async t=>{
   let k=D.escenas.findIndex(e=>t<e.fin);if(k<0)k=D.escenas.length-1;const e=D.escenas[k],u=t-e.ini,dur=e.fin-e.ini;
   // fondo: zoom lento y fundido cuando cambia
-  let j=k;while(j>0&&D.escenas[j-1].fondo===e.fondo)j--;const tb=t-D.escenas[j].ini,mz=j>0?lim(tb/.4):1;
+  let j=k;while(j>0&&D.escenas[j-1].fondo===e.fondo)j--;const tb=t-D.escenas[j].ini,mz=j>0?lim(tb/(D.escenas[j].fin-D.escenas[j].ini<1.2?.14:.4)):1;
   await fondo(ruta(e.fondo,t),'a',1,1.02+.10*(1-sale(tb/.7))*(j>0)+.006*tb);
   await fondo(j>0?ruta(D.escenas[j-1].fondo,t):'', 'b',1-mz,1.05+.12*mz);
   // tono verde/rojo según el mercado
   const p=e.tipo==='mercado'||e.tipo==='portada'?e.m?.variacion_pct:e.tipo==='tablero'?e.ms.reduce((a,m)=>a+m.variacion_pct,0):null,tn=$('#tono');
   tn.style.opacity=p==null?0:.5*lim(u/.4);if(p!=null)tn.style.background=`radial-gradient(900px 700px at 50% 108%,${p>=0?'#12b765':'#e0283c'},transparent)`;
-  $('#f').style.filter=`brightness(${e.tipo==='portada'?.62:e.tipo[1]==='_'?.6:1.15}) saturate(1.1)`;
+  $('#f').style.filter=`brightness(${e.tipo==='portada'||e.tipo==='fin'?.62:e.tipo[1]==='_'?.6:1.15}) saturate(1.1)`;
   $('#barra i').style.width=100*t/(D.dur||1)+'%';
   nodos.forEach((n,i)=>{const s=D.escenas[i],q=t-s.ini,sal=t-(s.fin-.16);const v=i===k;n.style.display=v?'':'none';if(!v)return;
     const fijo=i===0||s.tipo[1]==='_',en=fijo?1:rebote(q/.75),fu=i<nodos.length-1&&s.tipo[1]!=='_'?lim(sal/.16):0;
