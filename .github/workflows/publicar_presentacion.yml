@@ -1,0 +1,46 @@
+# Publica en Instagram el reel de presentación (carpeta presentacion/). Solo a mano: cada ejecución lo publica de nuevo.
+name: Publicar presentación
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: "Escribe PUBLICAR para confirmar"
+        required: true
+
+concurrency: diario
+
+jobs:
+  publicar:
+    if: inputs.confirmar == 'PUBLICAR'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      IG_USER_ID: ${{ secrets.IG_ID }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.facebook.com' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir publico && cp presentacion/reel.mp4 publico/presentacion.mp4 && cp presentacion/portada.jpg publico/presentacion.jpg
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publico
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Publicar
+        env:
+          MEDIA_BASE: ${{ steps.pages.outputs.page_url }}
+        run: |
+          python3 - <<'P'
+          from pathlib import Path
+          from publicar import BASE, llamar, publicar
+          rid = publicar(media_type="REELS", video_url=f"{BASE}/presentacion.mp4", cover_url=f"{BASE}/presentacion.jpg",
+                         caption=Path("presentacion/descripcion.txt").read_text(encoding="utf-8").strip(), share_to_feed="true")
+          print("Reel publicado:", rid)
+          print(llamar("GET", rid, fields="permalink,media_type,timestamp"))
+          P
