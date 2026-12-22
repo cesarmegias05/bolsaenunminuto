@@ -7,9 +7,6 @@ on:
       voz:
         description: "Voz de Gemini (vacío = la habitual)"
         default: ""
-  push:
-    branches: ["claude/**"]
-    paths: ["**.py", "plantilla/**", "requirements.txt", ".github/workflows/prueba_reel.yml"]
 
 concurrency:
   group: prueba-reel

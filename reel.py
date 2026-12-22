@@ -30,35 +30,27 @@ def voz_de_prueba(texto, ruta):
     return palabras
 
 
-def main():
-    hoy = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1][0] != "-" else datetime.now().strftime("%Y-%m-%d")
-    datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
-    guion = json.loads((Path("datos") / f"{hoy}-guion.json").read_text(encoding="utf-8"))
-    carpeta = Path("salida") / hoy
+def voz_y_tiempos(texto, carpeta):
+    """Graba la voz (o la reutiliza con --misma-voz) y devuelve su ruta y las palabras con sus tiempos."""
     carpeta.mkdir(parents=True, exist_ok=True)
     voz, tiempos = carpeta / "voz.wav", carpeta / "voz.json"
-    texto = guion["guion_reel"]
-
-    if "--misma-voz" in sys.argv and tiempos.exists():   # rehacer la imagen sin volver a gastar voz
+    if "--misma-voz" in sys.argv and tiempos.exists():
         palabras = json.loads(tiempos.read_text(encoding="utf-8"))
     else:
         palabras = voz_de_prueba(texto, voz) if "--prueba" in sys.argv else generar_voz(texto, voz)
         tiempos.write_text(json.dumps(palabras, ensure_ascii=False), encoding="utf-8")
-    palabras = [{"t": p["t"], "ini": p["ini"] + INICIO_VOZ, "fin": p["fin"] + INICIO_VOZ} for p in palabras]
+    return voz, [{"t": p["t"], "ini": p["ini"] + INICIO_VOZ, "fin": p["fin"] + INICIO_VOZ} for p in palabras]
 
-    total = round(palabras[-1]["fin"] + COLA, 2)
-    escenas = crear_escenas(palabras, datos["mercados"], guion["titulo_reel"], total)
-    dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1
-    spec = {"dur": total, "fecha": fecha_corta(hoy), "etiqueta": f"DÍA {dia}" if dia > 0 else "HOY",
-            "titulo": guion["titulo_reel"], "clave": guion.get("palabra_clave", ""),
-            "escenas": escenas, "grupos": crear_grupos(palabras, escenas)}
-    for e in escenas:
+
+def montar(spec, voz, carpeta):
+    """Dibuja el vídeo y lo une con la voz y la música: portada.jpg y reel.mp4 en `carpeta`."""
+    total = spec["dur"]
+    for e in spec["escenas"]:
         print(f"{e['ini']:6.2f}-{e['fin']:6.2f} {e['tipo']:8} {e['fondo']:9} "
               f"{(e.get('m') or {}).get('nombre', '') or e.get('cifra', '')}")
-
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        spec["nfondo"] = extraer_fondos({e["fondo"] for e in escenas}, tmp / "fondos")
+        spec["nfondo"] = extraer_fondos({e["fondo"] for e in spec["escenas"]}, tmp / "fondos")
         spec["fondos"] = (tmp / "fondos").as_uri()
         dibujar({**spec, "dur": 0, "grupos": []}, [(0, carpeta / "portada.jpg")])   # miniatura en Instagram
         dibujar_video(spec, tmp / "cuadros")
@@ -73,6 +65,21 @@ def main():
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
             "-movflags", "+faststart", str(carpeta / "reel.mp4")], check=True)
     print(f"Guardado {carpeta / 'reel.mp4'}")
+
+
+def main():
+    hoy = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1][0] != "-" else datetime.now().strftime("%Y-%m-%d")
+    datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
+    guion = json.loads((Path("datos") / f"{hoy}-guion.json").read_text(encoding="utf-8"))
+    carpeta = Path("salida") / hoy
+    voz, palabras = voz_y_tiempos(guion["guion_reel"], carpeta)
+
+    total = round(palabras[-1]["fin"] + COLA, 2)
+    escenas = crear_escenas(palabras, datos["mercados"], guion["titulo_reel"], total)
+    dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1
+    montar({"dur": total, "fecha": fecha_corta(hoy), "etiqueta": f"DÍA {dia}" if dia > 0 else "HOY",
+            "titulo": guion["titulo_reel"], "clave": guion.get("palabra_clave", ""),
+            "escenas": escenas, "grupos": crear_grupos(palabras, escenas)}, voz, carpeta)
 
 
 if __name__ == "__main__":

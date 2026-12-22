@@ -27,6 +27,9 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 .est{display:inline-flex;align-items:center;gap:20px;font-weight:900;font-size:62px;margin-top:48px;padding:22px 38px;border-radius:28px;background:#0a1532e0;border:2px solid #ffffff24}
 .cifra{font-weight:900;font-size:400px;letter-spacing:-.05em;font-stretch:80%;line-height:1;text-align:center;color:var(--oro);text-shadow:0 20px 80px #000d,0 4px 10px #0008}
 .fin{text-align:center}.fin .tit{font-size:148px}.fin p{font-size:50px;font-weight:700;margin-top:50px;line-height:1.3;text-shadow:0 2px 16px #000}.fin .cta{display:inline-block;margin-top:60px;background:var(--oro);color:#0b1630;font-weight:900;font-size:56px;padding:28px 48px;border-radius:30px}
+.pie{text-align:center;font-weight:800;font-size:64px;text-shadow:0 2px 16px #000}
+.signo{display:flex;justify-content:center;font-size:620px}.signo .fl{filter:drop-shadow(0 0 70px currentColor)}
+.muestras{height:800px;position:relative}.muestras img{position:absolute;left:50%;top:0;width:430px;margin-left:-215px;border-radius:34px;border:3px solid #ffffff3a;box-shadow:0 30px 80px #000c}
 #sub{position:absolute;left:70px;width:940px;text-align:center;font-weight:900;text-transform:uppercase;font-stretch:92%;line-height:1.06;letter-spacing:-.01em;transform:translateY(-50%)}
 #sub span{display:inline-block;margin:0 .13em;-webkit-text-stroke:.17em #050b1c;paint-order:stroke fill;text-shadow:0 .08em .2em #000a}
 /* historias */
@@ -57,8 +60,10 @@ const panel=(m,alto=250)=>`<div class="panel"><div class="nom">${x(m.nombre)}</d
 const fila=m=>`<div class="fila"><span>${x(m.nombre)}</span><span class="v ${cl(m.variacion_pct)}">${flecha(m.variacion_pct)}<span class="val">${por(m.variacion_pct)}</span></span></div>`;
 const HTML={
   portada:e=>`<div class="dia">${x(D.etiqueta)}</div><div class="tit">${titular(D.titulo,D.clave)}</div>${e.m?`<div class="est"><span>${x(e.m.nombre)}</span><span class="${cl(e.m.variacion_pct)}" style="display:inline-flex;gap:14px;align-items:center">${flecha(e.m.variacion_pct)}${por(e.m.variacion_pct)}</span></div>`:''}`,
-  mercado:e=>panel(e.m),tablero:e=>e.ms.map(fila).join(''),cifra:e=>`<div class="cifra">${x(e.cifra)}</div>`,libre:()=>'',
-  fin:()=>`<div class="tit">¿Tú qué <em>opinas?</em></div><p>Te leo en comentarios</p><div class="cta">Mañana a las 8:00, más</div>`,
+  mercado:e=>panel(e.m),tablero:e=>e.ms.map(fila).join(''),cifra:e=>`<div class="cifra">${x(e.cifra)}</div>${e.pie?`<div class="pie">${x(e.pie)}</div>`:''}`,
+  signo:e=>`<div class="signo ${cl(e.signo)}">${flecha(e.signo)}</div>`,
+  muestras:e=>`<div class="muestras">${e.imgs.map(i=>`<img src="${i}">`).join('')}</div>`,libre:()=>'',
+fin:e=>`<div class="tit">${titular(e.titulo||'¿Tú qué opinas?',e.clave||'opinas')}</div><p>${x(e.texto||'Te leo en comentarios')}</p><div class="cta">${x(e.cta||'Mañana a las 8:00, más')}</div>`,
   h_tabla:e=>`<div class="tit">Así cerraron los <em>mercados</em></div><div class="tabla">${e.ms.map(fila).join('')}</div>`,
   h_noticia:e=>`<div class="tit">${titular(e.titular,'')}</div><div class="txt">${x(e.texto)}</div>${e.m?`<div style="height:56px"></div>${panel(e.m,190)}`:''}`};
 function encoge(n,ancho,min=40){let s=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>ancho&&s>min)n.style.fontSize=(s-=3)+'px'}
@@ -69,6 +74,7 @@ window.preparar=async d=>{D=d;await document.fonts.load('900 40px Archivo');$('#
     for(let z=118;e.tipo[1]==='_'&&n.offsetHeight>zona[1]-zona[0]&&z>76;)tt.style.fontSize=(z-=4)+'px';const alto=n.offsetHeight;
     let s=1;if(alto>zona[1]-zona[0])s=(zona[1]-zona[0])/alto;n._s=s;n._y=e.tipo==='fin'?640:e.tipo[1]==='_'&&e.m?350:zona[0]+(zona[1]-zona[0]-alto*s)*(e.tipo==='portada'?.45:.5);
     n.style.top=n._y+'px';n.style.transformOrigin=e.tipo==='fin'?'center top':'left top';n.style.display='none';return n});
+  await Promise.all([...document.images].map(i=>i.decode()));
   if(!d.dur)$('#barra').style.display='none'};
 const imgs={};
 async function fondo(ruta,clase,op,esc){let i=imgs[clase];if(!i){i=imgs[clase]=new Image;i.className='capa fondo';$('#f').append(i)}
@@ -91,6 +97,8 @@ window.cuadro=async t=>{
     const cu=fijo?1:sale((q-.08)/.8);
     if(s.tipo==='mercado'){n.querySelector('.val').textContent=por(s.m.variacion_pct,cu)}
     if(s.tipo==='tablero')n.querySelectorAll('.fila').forEach((f,z)=>{const r=rebote((q-z*.11)/.7);f.style.transform=`translateX(${(1-r)*260}px)`;f.style.opacity=lim((q-z*.11)/.15);f.querySelector('.val').textContent=por(s.ms[z].variacion_pct,sale((q-z*.11)/.8))});
+    if(s.tipo==='signo'){const r=rebote(q/.6);n.firstChild.style.transform=`translateY(${(1-r)*(s.signo<0?-420:420)}px) scale(${1+.04*q})`}
+    if(s.tipo==='muestras')n.querySelectorAll('img').forEach((g,z)=>{const r=rebote((q-z*.13)/.8),l=[-1,1,0][z];g.style.opacity=lim((q-z*.13)/.15);g.style.transform=`translate(${l*265*r}px,${(1-r)*500+Math.abs(l)*46}px) rotate(${l*7*r}deg) scale(${l?.9:1})`});
     if(s.tipo==='cifra'){const r=rebote(q/.6);n.firstChild.style.transform=`scale(${.5+.5*r+.015*q})`}
     const l=n.querySelector('.lin');if(l){const c=fijo?1:sale((q-.15)/1.3),pt=l.getPointAtLength(l.getTotalLength()*c);
       n.querySelector('.corte').setAttribute('width',20+pt.x);for(const z of['.pun','.halo']){const o=n.querySelector(z);o.setAttribute('cx',pt.x);o.setAttribute('cy',pt.y)}
