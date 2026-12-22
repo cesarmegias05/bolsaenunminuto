@@ -1,0 +1,90 @@
+# De lunes a viernes, tras el cierre europeo (17:35), publica las historias de la sesión europea sobre las 18:10 (Madrid).
+# A mano solo genera las imágenes (Artifacts), salvo que se marque "publicar".
+name: Historias de Europa
+
+on:
+  schedule:
+    - cron: "47 14 * * 1-5"   # 15:47 (invierno) / 16:47 (verano): GitHub suele arrancar tarde; luego se espera a las 18:00
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicarlas en Instagram"
+        type: boolean
+        default: false
+  push:   # TEMPORAL: prueba antes de fusionar
+    branches: [claude/project-thread-yki09n]
+
+concurrency: europa
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      contents: read
+    env:
+      TZ: Europe/Madrid
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    outputs:
+      carpeta: ${{ steps.fin.outputs.carpeta }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+      - name: Esperar a las 18:00 (hora de Madrid)
+        if: github.event_name == 'schedule'
+        run: |
+          objetivo=$(date -d "today 18:00" +%s); ahora=$(date +%s)
+          [ "$objetivo" -gt "$ahora" ] && sleep $((objetivo - ahora)) || true
+      - name: Generar historias
+        run: python europa.py
+      - id: fin
+        run: |
+          cat datos/*-europa.json 2>/dev/null || true
+          echo "carpeta=$(ls salida 2>/dev/null | head -1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.fin.outputs.carpeta != ''
+        with:
+          name: europa
+          path: |
+            datos/
+            salida/
+
+  publicar:
+    needs: generar
+    # sin carpeta = festivo en Europa
+    if: needs.generar.outputs.carpeta != '' && vars.PUBLICAR_AUTO == 'true' && (github.event_name == 'schedule' || inputs.publicar)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency: diario   # comparte GitHub Pages con el contenido de la mañana
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      IG_USER_ID: ${{ secrets.IG_ID }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.facebook.com' }}
+      CARPETA: ${{ needs.generar.outputs.carpeta }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: europa
+      - run: mkdir publico && cp salida/$CARPETA/*.jpg publico/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publico
+      - name: Subir a GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4
+      - name: Publicar en Instagram
+        env:
+          MEDIA_BASE: ${{ steps.pages.outputs.page_url }}
+        run: python3 publicar.py "$CARPETA" --solo-historias

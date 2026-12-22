@@ -10,10 +10,11 @@ import yfinance as yf
 from config import FEEDS, HORAS_NOTICIAS, MERCADOS, NOTICIAS_POR_FUENTE
 
 
-def datos_mercado():
-    precios = yf.download(list(MERCADOS), period="7d", progress=False, auto_adjust=False)["Close"]
+def datos_mercado(mercados=MERCADOS):
+    # threads=False: en paralelo, la caché de yfinance da a veces "database is locked" y se pierde un índice
+    precios = yf.download(list(mercados), period="7d", progress=False, auto_adjust=False, threads=False)["Close"]
     resultado = []
-    for simbolo, nombre in MERCADOS.items():
+    for simbolo, nombre in mercados.items():
         serie = precios[simbolo].dropna() if simbolo in precios else []
         if len(serie) < 2:
             print(f"Aviso: sin datos para {nombre}")

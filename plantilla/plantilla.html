@@ -35,6 +35,7 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 /* historias */
 .h .tit{font-size:118px;margin-bottom:40px}.txt{font-size:54px;line-height:1.32;font-weight:600;text-shadow:0 2px 16px #000d}
 .tabla .fila{background:#0e1d45f0;height:84px;font-size:43px;margin-bottom:9px;border-radius:24px;padding:0 36px}
+.pocas .fila{height:142px;font-size:62px;margin-bottom:20px;border-radius:34px;padding:0 48px}
 </style>
 <div class="capa" id="f"></div><div class="capa" id="velo"></div><div class="capa" id="tono"></div>
 <div class="capa" id="barra"><i></i></div><div class="capa" id="marca"><b>BOLSA EN 1 MINUTO</b><span></span></div>
@@ -64,7 +65,7 @@ const HTML={
   signo:e=>`<div class="signo ${cl(e.signo)}">${flecha(e.signo)}</div>`,
   muestras:e=>`<div class="muestras">${e.imgs.map(i=>`<img src="${i}">`).join('')}</div>`,libre:()=>'',
 fin:e=>`<div class="tit">${titular(e.titulo||'¿Tú qué opinas?',e.clave||'opinas')}</div><p>${x(e.texto||'Te leo en comentarios')}</p><div class="cta">${x(e.cta||'Mañana a las 8:00, más')}</div>`,
-  h_tabla:e=>`<div class="tit">Así cerraron los <em>mercados</em></div><div class="tabla">${e.ms.map(fila).join('')}</div>`,
+  h_tabla:e=>`<div class="tit">${e.titulo?titular(e.titulo,e.clave):'Así cerraron los <em>mercados</em>'}</div><div class="tabla${e.ms.length<8?' pocas':''}">${e.ms.map(fila).join('')}</div>`,
   h_noticia:e=>`<div class="tit">${titular(e.titular,'')}</div><div class="txt">${x(e.texto)}</div>${e.m?`<div style="height:56px"></div>${panel(e.m,190)}`:''}`};
 function encoge(n,ancho,min=40){let s=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>ancho&&s>min)n.style.fontSize=(s-=3)+'px'}
 window.preparar=async d=>{D=d;await document.fonts.load('900 40px Archivo');$('#marca span').textContent=d.fecha;

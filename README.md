@@ -15,6 +15,12 @@ Cada mañana (en la nube, con GitHub Actions):
 - Pruebas: `python reel.py --prueba` (sin voz) y `--misma-voz` (rehace la imagen con la voz ya grabada).
 - **Probar en la nube sin publicar**: Actions → "Probar reel (sin publicar)".
 
+## Historias de la sesión europea
+`.github/workflows/europa.yml` publica de lunes a viernes, sobre las 18:10 (Madrid), una tabla con los índices europeos y 3 noticias.
+- `python europa.py` recoge datos, escribe los textos con Gemini y dibuja las imágenes en `salida/AAAA-MM-DD-europa/`.
+- Si hay menos de 3 índices con datos de hoy (festivo), no publica nada.
+- Lanzado a mano solo genera las imágenes; para publicar hay que marcar la casilla "publicar".
+
 ## Probar en tu ordenador
 ```
 pip install -r requirements.txt
