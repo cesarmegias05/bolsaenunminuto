@@ -10,25 +10,46 @@ import yfinance as yf
 from config import FEEDS, HORAS_NOTICIAS, MERCADOS, NOTICIAS_POR_FUENTE
 
 
+def cierres(simbolo):
+    """Cierres por día {AAAA-MM-DD: precio}. Yahoo deja a veces una sesión vacía durante horas: esos huecos se rellenan."""
+    ticker = yf.Ticker(simbolo)
+    diario = ticker.history(period="7d", auto_adjust=False)["Close"].dropna()
+    ultimo = ticker.history_metadata   # último precio oficial y su hora
+    por_dia = {f.strftime("%Y-%m-%d"): float(v) for f, v in diario.items()}
+    por_dia.setdefault(ultimo["regularMarketTime"].strftime("%Y-%m-%d"), float(ultimo["regularMarketPrice"]))
+    # huecos intermedios: último precio por horas de ese día (casi igual al cierre). En festivos no hay datos,
+    # y en fin de semana solo la apertura de los futuros el domingo, que no es una sesión.
+    horas = ticker.history(period="7d", interval="1h", auto_adjust=False)["Close"].dropna()
+    for dia, v in {f.strftime("%Y-%m-%d"): float(v) for f, v in horas.items()}.items():
+        if dia > min(por_dia) and dia not in por_dia and datetime.fromisoformat(dia).weekday() < 5:
+            print(f"Aviso: {simbolo} sin cierre del {dia}, uso el último precio por horas")
+            por_dia[dia] = v
+    return dict(sorted(por_dia.items()))
+
+
 def datos_mercado(mercados=MERCADOS):
-    # threads=False: en paralelo, la caché de yfinance da a veces "database is locked" y se pierde un índice
-    precios = yf.download(list(mercados), period="7d", progress=False, auto_adjust=False, threads=False)["Close"]
     resultado = []
     for simbolo, nombre in mercados.items():
-        serie = precios[simbolo].dropna() if simbolo in precios else []
+        try:
+            serie = cierres(simbolo)
+        except Exception as e:  # un índice caído no debe parar el resto
+            print(f"Aviso: error con {nombre}: {e!r}")
+            continue
         if len(serie) < 2:
             print(f"Aviso: sin datos para {nombre}")
             continue
-        ultimo, anterior = float(serie.iloc[-1]), float(serie.iloc[-2])
+        fechas, valores = list(serie), list(serie.values())
+        ultimo, anterior = valores[-1], valores[-2]
         dec = 4 if ultimo < 10 else 2   # las divisas necesitan más decimales
         resultado.append({
             "nombre": nombre,
             "simbolo": simbolo,
             "cierre": round(ultimo, dec),
             "variacion_pct": round((ultimo / anterior - 1) * 100, 2),
-            "fecha": serie.index[-1].strftime("%Y-%m-%d"),
-            "ultimos_7d": [round(float(v), dec) for v in serie.tolist()],
+            "fecha": fechas[-1],
+            "ultimos_7d": [round(v, dec) for v in valores],
         })
+        print(f"{nombre}: {fechas[-1]} {ultimo:.2f} ({resultado[-1]['variacion_pct']:+.2f}% desde {fechas[-2]})")
     return resultado
 
 
