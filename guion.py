@@ -22,6 +22,7 @@ Reglas:
 - Redacta con tus propias palabras; no copies frases de los artículos.
 - Los datos son de la última sesión cerrada antes de hoy. Fíjate en "hoy_es" y en la "fecha" de cada mercado: no hables
   de cierre o inicio de semana, mes o año si no toca, y no digas que algo pasa "hoy" si es de la sesión anterior.
+  Si la "fecha" de un mercado no es la de ayer (fin de semana o festivo), di el día ("el viernes") en vez de "ayer".
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
 - El guion del reel debe leerse en voz alta en 50-60 segundos (unas 140-160 palabras).
 - Estructura que mejor funciona en cuentas de bolsa en español:
