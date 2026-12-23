@@ -1,0 +1,22 @@
+name: Prueba temporal release
+on:
+  push:
+    branches: [claude/project-thread-zewb34]
+    paths: [.github/workflows/tmp_release.yml]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HOY: prueba-tiktok
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p datos "salida/$HOY"
+          cp "$(find fondos presentacion -name '*.mp4' | head -1)" "salida/$HOY/reel.mp4"
+          echo '{"descripcion":"Prueba con acentos: sesión del día 📈\\n\\n#bolsa"}' > "datos/$HOY-guion.json"
+          jq -er .descripcion "datos/$HOY-guion.json" > descripcion.txt
+          gh release create "contenido-$HOY" "salida/$HOY/reel.mp4" --title "Contenido $HOY" --notes-file descripcion.txt
