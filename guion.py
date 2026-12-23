@@ -26,10 +26,14 @@ Reglas:
   Si la "fecha" es la de hoy (Asia, petróleo, oro, bitcoin), la sesión puede seguir abierta: di "esta mañana" o
   "a esta hora", nunca "cierra" o "al cierre".
 - Escribe las cifras con números y símbolos, tal como están en los datos ("0,42%", "S&P 500", "IBEX 35", "7.318 puntos"),
-  nunca con letras. No las redondees salvo en el gancho.
+  nunca con letras. No redondees los porcentajes salvo en el gancho.
+- No satures de números: para cada mercado, su variación en %. Di niveles o precios solo una o dos veces en todo el guion
+  y sin decimales ("casi 90 dólares").
+- El gancho y el titulo_reel tienen que ser ciertos con los datos: no digas que algo hunde, sacude o arrastra a los mercados
+  si otros suben o si los titulares no lo cuentan.
 - No des una causa ("arrastrado por...", "impulsado por...") si no aparece en los titulares.
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
-- El guion del reel debe leerse en voz alta en 50-60 segundos (unas 140-160 palabras).
+- El guion del reel debe leerse en voz alta en 50-55 segundos: entre 115 y 140 palabras, contando que las cifras se leen largas.
 - Estructura que mejor funciona en cuentas de bolsa en español:
   1. GANCHO (primera frase, máx. 12 palabras): el dato más llamativo con su cifra concreta y un verbo
      contundente ("El Nasdaq se desploma un 3%...", "El oro marca su peor semana en años..."). Nada de saludos.
