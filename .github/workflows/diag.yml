@@ -1,0 +1,23 @@
+name: Diagnóstico de datos
+on:
+  push:
+    branches: [claude/project-thread-yki09n]
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: contenido-2026-12-23
+          run-id: 51261002599
+          github-token: ${{ github.token }}
+      - run: ls -R; cat datos/*.json
+      - run: |
+          pip install -q yfinance
+          python3 -c "
+          import yfinance as yf
+          p=yf.download(['^GSPC','^IXIC','^GDAXI','^IBEX','^N225','^STOXX50E'],period='7d',progress=False,auto_adjust=False,threads=False)['Close']
+          print(p.to_string())"
