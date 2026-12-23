@@ -23,6 +23,11 @@ Reglas:
 - Los datos son de la última sesión cerrada antes de hoy. Fíjate en "hoy_es" y en la "fecha" de cada mercado: no hables
   de cierre o inicio de semana, mes o año si no toca, y no digas que algo pasa "hoy" si es de la sesión anterior.
   Si la "fecha" de un mercado no es la de ayer (fin de semana o festivo), di el día ("el viernes") en vez de "ayer".
+  Si la "fecha" es la de hoy (Asia, petróleo, oro, bitcoin), la sesión puede seguir abierta: di "esta mañana" o
+  "a esta hora", nunca "cierra" o "al cierre".
+- Escribe las cifras con números y símbolos, tal como están en los datos ("0,42%", "S&P 500", "IBEX 35", "7.318 puntos"),
+  nunca con letras. No las redondees salvo en el gancho.
+- No des una causa ("arrastrado por...", "impulsado por...") si no aparece en los titulares.
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
 - El guion del reel debe leerse en voz alta en 50-60 segundos (unas 140-160 palabras).
 - Estructura que mejor funciona en cuentas de bolsa en español:
