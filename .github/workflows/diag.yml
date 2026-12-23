@@ -8,14 +8,8 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          pip install -q yfinance
-          cat > /tmp/d.py <<'P'
-          import yfinance as yf
-          ok={'^IBEX':19300.1,'^STOXX50E':6173.03,'^GDAXI':25939.93,'^FCHI':8267.09,'^FTSE':10802.32,'FTSEMIB.MI':50635.37,'^GSPC':7318.07,'^N225':0,'^HSI':0,'GC=F':0,'BZ=F':0,'BTC-USD':0,'EURUSD=X':0}
-          for s,v in ok.items():
-              t=yf.Ticker(s); d=t.history(period='7d',auto_adjust=False)['Close']
-              t2=yf.Ticker(s); t2.history(period='1d',auto_adjust=False); m=t2.history_metadata
-              print('R',s,'oficial22',v,'prev1d',m.get('chartPreviousClose'),m.get('regularMarketTime'),[(f.strftime('%d'),round(x,2)) for f,x in d.items()][-4:])
-          P
-          python3 /tmp/d.py
+          pip install -q yfinance feedparser
+          export TZ=Europe/Madrid
+          python3 -c "from config import EUROPA, MERCADOS; from recoger import datos_mercado; datos_mercado(EUROPA); print('----'); datos_mercado(MERCADOS)"
