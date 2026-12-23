@@ -50,6 +50,27 @@ jobs:
             salida/${{ steps.fecha.outputs.hoy }}/*.jpg
             salida/${{ steps.fecha.outputs.hoy }}/reel.mp4
 
+  # Deja el reel y su texto en una "release" pública del día. De ahí los coge la tarea que los sube a TikTok a las 8:00.
+  tiktok:
+    needs: generar
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HOY: ${{ needs.generar.outputs.hoy }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: contenido-${{ needs.generar.outputs.hoy }}
+      - name: Publicar la release del día
+        run: |
+          jq -er .descripcion "datos/$HOY-guion.json" > descripcion.txt
+          gh release create "contenido-$HOY" "salida/$HOY/reel.mp4" --title "Contenido $HOY" --notes-file descripcion.txt
+
   publicar:
     needs: generar
     if: vars.PUBLICAR_AUTO == 'true'

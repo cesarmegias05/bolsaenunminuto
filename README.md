@@ -40,6 +40,11 @@ Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambi
 - `publicar.py` sube el reel y las historias con la API de Instagram.
 - `.github/workflows/prueba_conexion.yml` comprueba el token sin publicar nada.
 
+## TikTok
+TikTok no deja publicar en abierto con una app propia sin auditoría, así que el reel se sube con vidIQ (gratis).
+- `diario.yml` deja el reel y su texto en la release `contenido-AAAA-MM-DD`.
+- Una tarea programada de Claude (no está en este repositorio) la coge sobre las 8:00, de martes a sábado, y la publica en @bolsaenunminuto.
+
 ### Secretos (Settings → Secrets and variables → Actions → New repository secret)
 - `GEMINI_API_KEY`: clave de Google AI Studio (imprescindible desde ya)
 - `IG_ID` y `IG_TOKEN`: ID de la cuenta de Instagram y token de usuario del sistema (SUAT, no caduca) de la app de Meta. Se usa graph.facebook.com.
