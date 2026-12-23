@@ -12,12 +12,16 @@ from google.genai import errors, types
 
 MODELO = os.environ.get("GEMINI_MODEL", "")
 
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
 INSTRUCCIONES = """Eres el guionista de @bolsaenunminuto, una cuenta de Instagram en español que explica
 la bolsa mundial en un minuto. Tono cercano, claro y sin tecnicismos innecesarios.
 
 Reglas:
 - Usa SOLO los datos y titulares que te paso. No inventes cifras ni noticias.
 - Redacta con tus propias palabras; no copies frases de los artículos.
+- Los datos son de la última sesión cerrada antes de hoy. Fíjate en "hoy_es" y en la "fecha" de cada mercado: no hables
+  de cierre o inicio de semana, mes o año si no toca, y no digas que algo pasa "hoy" si es de la sesión anterior.
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
 - El guion del reel debe leerse en voz alta en 50-60 segundos (unas 140-160 palabras).
 - Estructura que mejor funciona en cuentas de bolsa en español:
@@ -134,7 +138,9 @@ def main():
     datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
 
     cliente = genai.Client()  # lee la clave de la variable GEMINI_API_KEY
-    guion = generar(cliente, json.dumps(datos, ensure_ascii=False))
+    f = datetime.strptime(hoy, "%Y-%m-%d")
+    hoy_es = f"{DIAS[f.weekday()]} {f:%d/%m/%Y}"
+    guion = generar(cliente, json.dumps({"hoy_es": hoy_es, **datos}, ensure_ascii=False))
     if guion is None:
         print("Aviso: Gemini no disponible, uso el guion por plantilla")
         guion = guion_plantilla(datos)
