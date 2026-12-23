@@ -17,10 +17,11 @@ def cierres(simbolo):
     ultimo = ticker.history_metadata   # último precio oficial y su hora
     por_dia = {f.strftime("%Y-%m-%d"): float(v) for f, v in diario.items()}
     por_dia.setdefault(ultimo["regularMarketTime"].strftime("%Y-%m-%d"), float(ultimo["regularMarketPrice"]))
-    # huecos intermedios: último precio por horas de ese día (casi igual al cierre). En festivos no hay datos.
+    # huecos intermedios: último precio por horas de ese día (casi igual al cierre). En festivos no hay datos,
+    # y en fin de semana solo la apertura de los futuros el domingo, que no es una sesión.
     horas = ticker.history(period="7d", interval="1h", auto_adjust=False)["Close"].dropna()
     for dia, v in {f.strftime("%Y-%m-%d"): float(v) for f, v in horas.items()}.items():
-        if dia > min(por_dia) and dia not in por_dia:
+        if dia > min(por_dia) and dia not in por_dia and datetime.fromisoformat(dia).weekday() < 5:
             print(f"Aviso: {simbolo} sin cierre del {dia}, uso el último precio por horas")
             por_dia[dia] = v
     return dict(sorted(por_dia.items()))
