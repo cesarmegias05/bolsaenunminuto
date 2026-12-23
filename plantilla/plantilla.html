@@ -71,7 +71,7 @@ function encoge(n,ancho,min=40){let s=parseFloat(getComputedStyle(n).fontSize);w
 window.preparar=async d=>{D=d;await document.fonts.load('900 40px Archivo');$('#marca span').textContent=d.fecha;
   nodos=d.escenas.map(e=>{const n=document.createElement('div');n.className='esc e-'+e.tipo+(e.tipo[1]==='_'?' h':'');n.innerHTML=HTML[e.tipo](e);$('#esc').append(n);
     n.querySelectorAll('.tit,.pct,.nom,.cifra').forEach(q=>encoge(q,q.closest('.panel')?808:920));
-    const zona=e.tipo[1]==='_'?[320,1610]:[340,1180],tt=n.querySelector('.tit');
+    const zona=e.tipo[1]==='_'?[320,1585]:[340,1180],tt=n.querySelector('.tit');
     for(let z=118;e.tipo[1]==='_'&&n.offsetHeight>zona[1]-zona[0]&&z>76;)tt.style.fontSize=(z-=4)+'px';const alto=n.offsetHeight;
     let s=1;if(alto>zona[1]-zona[0])s=(zona[1]-zona[0])/alto;n._s=s;n._y=e.tipo==='fin'?640:e.tipo[1]==='_'&&e.m?350:zona[0]+(zona[1]-zona[0]-alto*s)*(e.tipo==='portada'?.45:.5);
     n.style.top=n._y+'px';n.style.transformOrigin=e.tipo==='fin'?'center top':'left top';n.style.display='none';return n});

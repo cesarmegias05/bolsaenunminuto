@@ -12,14 +12,28 @@ from google.genai import errors, types
 
 MODELO = os.environ.get("GEMINI_MODEL", "")
 
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
 INSTRUCCIONES = """Eres el guionista de @bolsaenunminuto, una cuenta de Instagram en español que explica
 la bolsa mundial en un minuto. Tono cercano, claro y sin tecnicismos innecesarios.
 
 Reglas:
 - Usa SOLO los datos y titulares que te paso. No inventes cifras ni noticias.
 - Redacta con tus propias palabras; no copies frases de los artículos.
+- Los datos son de la última sesión cerrada antes de hoy. Fíjate en "hoy_es" y en la "fecha" de cada mercado: no hables
+  de cierre o inicio de semana, mes o año si no toca, y no digas que algo pasa "hoy" si es de la sesión anterior.
+  Si la "fecha" de un mercado no es la de ayer (fin de semana o festivo), di el día ("el viernes") en vez de "ayer".
+  Si la "fecha" es la de hoy (Asia, petróleo, oro, bitcoin), la sesión puede seguir abierta: di "esta mañana" o
+  "a esta hora", nunca "cierra" o "al cierre".
+- Escribe las cifras con números y símbolos, tal como están en los datos ("0,42%", "S&P 500", "IBEX 35", "7.318 puntos"),
+  nunca con letras. No redondees los porcentajes salvo en el gancho.
+- No satures de números: para cada mercado, su variación en %. Di niveles o precios solo una o dos veces en todo el guion
+  y sin decimales ("casi 90 dólares").
+- El gancho y el titulo_reel tienen que ser ciertos con los datos: no digas que algo hunde, sacude o arrastra a los mercados
+  si otros suben o si los titulares no lo cuentan.
+- No des una causa ("arrastrado por...", "impulsado por...") si no aparece en los titulares.
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
-- El guion del reel debe leerse en voz alta en 50-60 segundos (unas 140-160 palabras).
+- El guion del reel debe leerse en voz alta en 50-55 segundos: entre 115 y 140 palabras, contando que las cifras se leen largas.
 - Estructura que mejor funciona en cuentas de bolsa en español:
   1. GANCHO (primera frase, máx. 12 palabras): el dato más llamativo con su cifra concreta y un verbo
      contundente ("El Nasdaq se desploma un 3%...", "El oro marca su peor semana en años..."). Nada de saludos.
@@ -134,7 +148,9 @@ def main():
     datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
 
     cliente = genai.Client()  # lee la clave de la variable GEMINI_API_KEY
-    guion = generar(cliente, json.dumps(datos, ensure_ascii=False))
+    f = datetime.strptime(hoy, "%Y-%m-%d")
+    hoy_es = f"{DIAS[f.weekday()]} {f:%d/%m/%Y}"
+    guion = generar(cliente, json.dumps({"hoy_es": hoy_es, **datos}, ensure_ascii=False))
     if guion is None:
         print("Aviso: Gemini no disponible, uso el guion por plantilla")
         guion = guion_plantilla(datos)
