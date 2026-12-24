@@ -1,0 +1,11 @@
+name: Prueba temporal reintentar
+on: {push: {branches: [claude/project-thread-goslx9]}}
+jobs:
+  reintentar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read, actions: write}
+    env: {GH_TOKEN: "${{ github.token }}", FLUJOS: zz_prueba_falla.yml, EVENTO: push, ESPERA: "25"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sleep 40; python3 reintentar.py

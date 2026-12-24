@@ -79,19 +79,21 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: publico
-      # GitHub a veces no encuentra el archivo recién subido (24-dic-2026): se espera un minuto y se repite una vez.
       - name: Subir a GitHub Pages
         id: pages
-        continue-on-error: true
         uses: actions/deploy-pages@v4
-      - name: Esperar antes de repetir la subida
-        if: steps.pages.outcome == 'failure'
-        run: sleep 60
-      - name: Repetir la subida a GitHub Pages
-        id: pages2
-        if: steps.pages.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+      # Lista de lo ya publicado en intentos anteriores de esta misma ejecución
+      - uses: actions/cache/restore@v4
+        with:
+          path: publicado.json
+          key: publicado-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: publicado-${{ github.run_id }}-
       - name: Publicar en Instagram
         env:
-          MEDIA_BASE: ${{ steps.pages2.outputs.page_url || steps.pages.outputs.page_url }}
+          MEDIA_BASE: ${{ steps.pages.outputs.page_url }}
         run: python3 publicar.py "$CARPETA" --solo-historias
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('publicado.json') != ''
+        with:
+          path: publicado.json
+          key: publicado-${{ github.run_id }}-${{ github.run_attempt }}

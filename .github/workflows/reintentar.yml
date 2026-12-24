@@ -1,0 +1,26 @@
+# Si falla la publicación de la mañana o la de Europa, la repite cada 10 minutos hasta que salga (ver reintentar.py).
+name: Reintentar publicaciones
+
+on:
+  workflow_run:
+    workflows: ["Contenido diario", "Historias de Europa"]
+    types: [completed]
+  schedule:
+    - cron: "37 5-22 * * *"   # repaso cada hora, por si se perdió el aviso o el bucle llegó a su límite
+  workflow_dispatch:
+
+concurrency: reintentar
+
+jobs:
+  reintentar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 reintentar.py

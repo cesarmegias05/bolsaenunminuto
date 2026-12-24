@@ -39,6 +39,7 @@ Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambi
   (Settings → Secrets and variables → Actions → Variables). Requiere repositorio **público** (GitHub Pages gratis) y Pages con Source "GitHub Actions".
 - `publicar.py` sube el reel y las historias con la API de Instagram.
 - `.github/workflows/prueba_conexion.yml` comprueba el token sin publicar nada.
+- Si algo falla, `.github/workflows/reintentar.yml` repite solo lo que falta cada 10 minutos hasta que se publica o acaba el día.
 
 ## TikTok
 TikTok no deja publicar en abierto con una app propia sin auditoría, así que el reel se sube con vidIQ (gratis).

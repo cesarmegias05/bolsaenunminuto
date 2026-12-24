@@ -38,9 +38,7 @@ jobs:
         run: |
           python3 - <<'P'
           from pathlib import Path
-          from publicar import BASE, llamar, publicar
-          rid = publicar(media_type="REELS", video_url=f"{BASE}/presentacion.mp4", cover_url=f"{BASE}/presentacion.jpg",
-                         caption=Path("presentacion/descripcion.txt").read_text(encoding="utf-8").strip(), share_to_feed="true")
-          print("Reel publicado:", rid)
-          print(llamar("GET", rid, fields="permalink,media_type,timestamp"))
+          from publicar import BASE, publicar
+          publicar("presentacion", media_type="REELS", video_url=f"{BASE}/presentacion.mp4", cover_url=f"{BASE}/presentacion.jpg",
+                   caption=Path("presentacion/descripcion.txt").read_text(encoding="utf-8").strip(), share_to_feed="true")
           P
