@@ -19,12 +19,22 @@ def cierres(simbolo):
     por_dia.setdefault(ultimo["regularMarketTime"].strftime("%Y-%m-%d"), float(ultimo["regularMarketPrice"]))
     # huecos intermedios: último precio por horas de ese día (casi igual al cierre). En festivos no hay datos,
     # y en fin de semana solo la apertura de los futuros el domingo, que no es una sesión.
+    por_horas = set()
     horas = ticker.history(period="7d", interval="1h", auto_adjust=False)["Close"].dropna()
     for dia, v in {f.strftime("%Y-%m-%d"): float(v) for f, v in horas.items()}.items():
         if dia > min(por_dia) and dia not in por_dia and datetime.fromisoformat(dia).weekday() < 5:
             print(f"Aviso: {simbolo} sin cierre del {dia}, uso el último precio por horas")
             por_dia[dia] = v
-    return dict(sorted(por_dia.items()))
+            por_horas.add(dia)
+    fechas = sorted(por_dia)
+    if len(fechas) > 1 and fechas[-2] in por_horas:   # el % del día sale de este cierre: mejor el oficial
+        ticker.history(period="1d", auto_adjust=False)
+        oficial = ticker.history_metadata.get("chartPreviousClose")
+        # a veces Yahoo da ahí el cierre de otro día (visto en el Hang Seng): solo vale si casi coincide
+        if oficial and abs(oficial / por_dia[fechas[-2]] - 1) < 0.003:
+            print(f"  {simbolo}: cierre oficial del {fechas[-2]}: {oficial} (por horas: {por_dia[fechas[-2]]:.2f})")
+            por_dia[fechas[-2]] = float(oficial)
+    return {f: por_dia[f] for f in fechas}
 
 
 def datos_mercado(mercados=MERCADOS):
