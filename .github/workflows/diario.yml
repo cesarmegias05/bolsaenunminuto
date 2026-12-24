@@ -69,7 +69,11 @@ jobs:
       - name: Publicar la release del día
         run: |
           jq -er .descripcion "datos/$HOY-guion.json" > descripcion.txt
-          gh release create "contenido-$HOY" "salida/$HOY/reel.mp4" --title "Contenido $HOY" --notes-file descripcion.txt
+          if gh release view "contenido-$HOY" >/dev/null 2>&1; then   # la dejó un intento anterior
+            gh release upload "contenido-$HOY" "salida/$HOY/reel.mp4" --clobber
+          else
+            gh release create "contenido-$HOY" "salida/$HOY/reel.mp4" --title "Contenido $HOY" --notes-file descripcion.txt
+          fi
 
   publicar:
     needs: generar
@@ -105,7 +109,18 @@ jobs:
         run: |
           objetivo=$(date -d "today 08:00" +%s); ahora=$(date +%s)
           [ "$objetivo" -gt "$ahora" ] && sleep $((objetivo - ahora)) || true
+      # Lista de lo ya publicado en intentos anteriores de esta misma ejecución
+      - uses: actions/cache/restore@v4
+        with:
+          path: publicado.json
+          key: publicado-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: publicado-${{ github.run_id }}-
       - name: Publicar en Instagram
         env:
           MEDIA_BASE: ${{ steps.pages.outputs.page_url }}
         run: python publicar.py "$HOY"
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('publicado.json') != ''
+        with:
+          path: publicado.json
+          key: publicado-${{ github.run_id }}-${{ github.run_attempt }}

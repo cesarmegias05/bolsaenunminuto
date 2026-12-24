@@ -82,7 +82,18 @@ jobs:
       - name: Subir a GitHub Pages
         id: pages
         uses: actions/deploy-pages@v4
+      # Lista de lo ya publicado en intentos anteriores de esta misma ejecución
+      - uses: actions/cache/restore@v4
+        with:
+          path: publicado.json
+          key: publicado-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: publicado-${{ github.run_id }}-
       - name: Publicar en Instagram
         env:
           MEDIA_BASE: ${{ steps.pages.outputs.page_url }}
         run: python3 publicar.py "$CARPETA" --solo-historias
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('publicado.json') != ''
+        with:
+          path: publicado.json
+          key: publicado-${{ github.run_id }}-${{ github.run_attempt }}
