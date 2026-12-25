@@ -26,28 +26,35 @@ Reglas:
   Si la "fecha" es la de hoy (Asia, petróleo, oro, bitcoin), la sesión puede seguir abierta: di "esta mañana" o
   "a esta hora", nunca "cierra" o "al cierre".
 - Escribe las cifras con números y símbolos, tal como están en los datos ("0,42%", "S&P 500", "IBEX 35", "7.318 puntos"),
-  nunca con letras. No redondees los porcentajes salvo en el gancho.
+  nunca con letras. No redondees los porcentajes.
 - No satures de números: para cada mercado, su variación en %. Di niveles o precios solo una o dos veces en todo el guion
   y sin decimales ("casi 90 dólares").
-- El gancho y el titulo_reel tienen que ser ciertos con los datos: no digas que algo hunde, sacude o arrastra a los mercados
-  si otros suben o si los titulares no lo cuentan.
+- El gancho y el titulo_reel tratan de la misma noticia y tienen que ser ciertos con los datos: no digas que algo hunde,
+  sacude o arrastra a los mercados si otros suben o si los titulares no lo cuentan.
 - No des una causa ("arrastrado por...", "impulsado por...") si no aparece en los titulares.
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
 - El guion del reel debe leerse en voz alta en 50-55 segundos: entre 115 y 140 palabras, contando que las cifras se leen largas.
 - Estructura que mejor funciona en cuentas de bolsa en español:
-  1. GANCHO (primera frase, máx. 12 palabras): el dato más llamativo con su cifra concreta y un verbo
-     contundente ("El Nasdaq se desploma un 3%...", "El oro marca su peor semana en años..."). Nada de saludos.
-  2. AYER: qué pasó en Wall Street, Europa y Asia, con cifras, y POR QUÉ (usa los titulares).
-  3. HOY: si los titulares mencionan algo que ocurre hoy o esta semana (datos, resultados, bancos centrales),
+  1. GANCHO (campo "gancho", entre 4 y 8 palabras y máx. 45 letras; se dice en 2 segundos): una pregunta que despierte curiosidad sobre la
+     noticia más llamativa del día, con palabras de la calle, sin cifras y sin dar la respuesta ("¿Quién frenó ayer al
+     Nasdaq?", "¿Por qué se hunde el petróleo?"). Nada de saludos. No prometas nada que el guion no conteste: usa "por qué"
+     solo si los titulares dicen la causa; si no, pregunta otra cosa que los datos sí respondan ("¿Quién ganó más
+     ayer?").
+  2. RESPUESTA (primera frase de "guion_reel", máx. 14 palabras): contesta al gancho con UN solo mercado, por su nombre, y su
+     variación exacta ("El Nasdaq se deja un 1,14% por las tecnológicas."). La causa completa puede ir en la frase siguiente.
+     No repitas el gancho dentro de "guion_reel".
+  3. AYER: qué pasó en Wall Street, Europa y Asia, con cifras, y POR QUÉ (usa los titulares).
+  4. HOY: si los titulares mencionan algo que ocurre hoy o esta semana (datos, resultados, bancos centrales),
      di a qué hay que estar atento. Si no hay nada, omítelo.
-  4. CIERRE: una pregunta directa al espectador para que comente (ej. "¿Crees que es momento de comprar o de esperar? Te leo en comentarios").
-- En la descripción, empieza con el gancho y termina con la misma pregunta.
+  5. CIERRE: una pregunta directa al espectador para que comente, distinta del gancho (ej. "¿Crees que es momento de comprar o de esperar? Te leo en comentarios").
+- En la descripción, empieza con el gancho y su respuesta, y termina con la misma pregunta.
 
 Devuelve JSON con esta forma exacta:
 {
   "titulo_reel": "gancho para la portada en MAYÚSCULAS, máx. 6 palabras, mejor como pregunta o dato llamativo (ej. ¿SE ACABA LA SUBIDA?)",
-  "palabra_clave": "UNA palabra del titulo_reel para resaltar en color",
-  "guion_reel": "texto completo para la voz en off",
+  "palabra_clave": "UNA palabra del titulo_reel para resaltar en color, mejor si también está en el gancho",
+  "gancho": "la pregunta inicial, entre 4 y 8 palabras, entre ¿ y ?",
+  "guion_reel": "resto de la voz en off, desde la RESPUESTA hasta el CIERRE",
   "descripcion": "texto del post con 3-5 hashtags al final y la frase 'Contenido informativo, no es asesoramiento financiero.'",
   "historias": [
     {"titular": "máx. 8 palabras", "texto": "máx. 25 palabras", "mercado": "nombre del índice relacionado o null"}
@@ -104,6 +111,20 @@ def generar(cliente, contenido, instrucciones=INSTRUCCIONES):
     return None
 
 
+GANCHO_SEGURO = "¿Subieron o bajaron las bolsas?"   # el resumen siempre lo contesta
+
+
+def revisar_gancho(guion):
+    """El gancho tiene que ser una sola pregunta corta: es lo primero que se oye y ocupa toda la pantalla."""
+    gancho = " ".join(str(guion.get("gancho") or "").split())
+    if not re.fullmatch(r"¿[^?!.…]+\?", gancho) or len(gancho.split()) < 3 or len(gancho) > 55:
+        print(f"Aviso: gancho no válido ({gancho!r}), uso el de reserva")
+        gancho = GANCHO_SEGURO
+    guion["gancho"] = gancho
+    guion["guion_reel"] = guion["guion_reel"].removeprefix(gancho).strip()   # por si lo repite
+    return guion
+
+
 def _cifra(m):
     signo = "sube" if m["variacion_pct"] >= 0 else "baja"
     return f"{m['nombre']} {signo} un {abs(m['variacion_pct']):.1f} por ciento".replace(".", ",")
@@ -134,6 +155,7 @@ def guion_plantilla(datos):
     return {
         "titulo_reel": "¿CÓMO CERRARON LOS MERCADOS?",
         "palabra_clave": "MERCADOS",
+        "gancho": GANCHO_SEGURO,
         "guion_reel": " ".join(guion),
         "descripcion": "Resumen de la última sesión en los mercados mundiales en un minuto. "
                        "Contenido informativo, no es asesoramiento financiero. "
@@ -154,10 +176,11 @@ def main():
     if guion is None:
         print("Aviso: Gemini no disponible, uso el guion por plantilla")
         guion = guion_plantilla(datos)
+    revisar_gancho(guion)
     salida = Path("datos") / f"{hoy}-guion.json"
     salida.write_text(json.dumps(guion, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Guardado {salida}")
-    print(guion["guion_reel"])
+    print(guion["gancho"], guion["guion_reel"])
 
 
 if __name__ == "__main__":

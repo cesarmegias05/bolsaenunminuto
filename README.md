@@ -10,6 +10,7 @@ Cada mañana (en la nube, con GitHub Actions):
 - `voz.py`: voz de España de Gemini TTS (gratis; límite diario pequeño). Si falla, usa edge-tts. Whisper mide cuándo suena cada palabra.
   Para cambiar de voz: variable `VOZ_GEMINI` (por defecto `es-es-training-11`, hombre; `es-es-commercial-7`, mujer).
 - `escena.py`: decide qué se enseña según lo que dice la voz (índice, región, cifra…) y agrupa los subtítulos.
+- Arranque: el campo `gancho` del guion es una pregunta de 2 segundos que ocupa la pantalla desde el primer fotograma; la frase siguiente la contesta con un mercado y su cifra. La portada del perfil (`portada.jpg`) va aparte.
 - `plantilla/plantilla.html`: todo el diseño y las animaciones (reel, portada e historias). `render.py` la dibuja con Chrome.
 - `fondos/*.mp4`: fondos 3D en bucle. Se crean con `fondos/generar/` (solo si se quieren cambiar).
 - Pruebas: `python reel.py --prueba` (sin voz) y `--misma-voz` (rehace la imagen con la voz ya grabada).

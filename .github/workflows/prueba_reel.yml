@@ -10,6 +10,10 @@ on:
       curiosidades:
         description: "Fecha del vídeo de curiosidades, p. ej. 2027-01-02 (vacío = reel normal de hoy)"
         default: ""
+      sin_voz:
+        description: "Sin voz: para probar guion e imagen sin gastar el límite diario de Gemini TTS"
+        type: boolean
+        default: false
 
 concurrency:
   group: prueba-reel
@@ -39,7 +43,7 @@ jobs:
         if: inputs.curiosidades == ''
       - run: python historias.py
         if: inputs.curiosidades == ''
-      - run: python reel.py
+      - run: python reel.py ${{ inputs.sin_voz && '--prueba' || '' }}
         if: inputs.curiosidades == ''
       - run: python curiosidades.py ${{ inputs.curiosidades }}
         if: inputs.curiosidades != ''

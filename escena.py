@@ -51,15 +51,44 @@ def fondo_de(texto, defecto="velas"):
     return h[0][1] if h else defecto
 
 
-def crear_escenas(palabras, mercados, titulo, total):
+def _porcentaje(palabra):
+    m = re.search(r"(\d+(?:,\d+)?)\s?%", palabra)
+    return float(m[1].replace(",", ".")) if m else None
+
+
+def _golpes(frase, marcas, por_nombre, ini):
+    """Respuesta al gancho: nombre y flecha y, al decir el porcentaje, la cifra enorme. None si la frase no encaja."""
+    if len({n for _, _, n in marcas}) != 1:
+        return None
+    m = por_nombre[marcas[0][2]]
+    pct = next((w for w in frase if _porcentaje(w["t"]) is not None), None)
+    if not pct or abs(_porcentaje(pct["t"]) - abs(m["variacion_pct"])) > 0.06:
+        return None
+    base = {"tipo": "golpe", "fondo": FONDO[m["nombre"]], "m": m}
+    cambio = pct["ini"] - 0.1
+    if cambio - ini < MIN_ESCENA:
+        return [{**base, "ini": ini, "cifra": True}]
+    return [{**base, "ini": ini}, {**base, "ini": cambio, "cifra": True}]
+
+
+def crear_portada(titulo, texto, mercados):
+    """Miniatura del perfil: título y el primer mercado del que habla el guion."""
+    por_nombre = {m["nombre"]: m for m in mercados}
+    tokens = [{"t": p} for p in texto.split()]
+    citados = [n for _, n in _buscar(tokens, ALIAS) if n in por_nombre]
+    destacado = citados[0] if citados else "S&P 500"
+    return {"tipo": "portada", "ini": 0.0, "fin": 1.0, "fondo": fondo_de(titulo, FONDO[destacado]),
+            "m": por_nombre.get(destacado)}
+
+
+def crear_escenas(palabras, mercados, clave, total):
+    """La primera frase es siempre el gancho; la segunda, su respuesta."""
     por_nombre = {m["nombre"]: m for m in mercados}
     alias = {k: v for k, v in ALIAS.items() if v in por_nombre}
     fs = frases(palabras)
     gancho = " ".join(w["t"] for w in fs[0])
-    citados = [n for _, n in _buscar(fs[0], alias)]
-    region = _buscar(fs[0], REGIONES)
-    destacado = citados[0] if citados else next((n for _, r in region for n in INDICES[r] if n in por_nombre), "S&P 500")
-    esc = [{"tipo": "portada", "ini": 0.0, "fondo": fondo_de(gancho, fondo_de(titulo)), "m": por_nombre.get(destacado)}]
+    esc = [{"tipo": "gancho", "ini": 0.0, "fondo": fondo_de(gancho), "titulo": gancho, "clave": clave,
+            "tiempos": [w["ini"] for w in fs[0]]}]
     fondo = "velas"
     for i, f in enumerate(fs[1:], 1):
         ini = f[0]["ini"] - 0.12
@@ -86,6 +115,10 @@ def crear_escenas(palabras, mercados, titulo, total):
             if pct:
                 esc.append({"tipo": "cifra", "ini": f[pct[0]]["ini"] - 0.1, "fondo": fondo, "cifra": pct[1]})
             continue
+        if i == 1 and (golpes := _golpes(f, marcas, por_nombre, ini)):
+            esc += golpes
+            fondo = esc[-1]["fondo"]
+            continue
         if regiones and regiones[0][0] < marcas[0][0]:
             ms = [por_nombre[n] for n in INDICES[fondo] if n in por_nombre]
             esc.append({"tipo": "tablero" if ms else "libre", "ini": ini, "fondo": fondo, "ms": ms})
@@ -101,7 +134,7 @@ def crear_escenas(palabras, mercados, titulo, total):
     limpias = []                                             # quita escenas que apenas se verían
     for a, b in zip(esc, esc[1:] + [None]):
         a["fin"] = b["ini"] if b else total
-        if a["fin"] - a["ini"] >= MIN_ESCENA or a["tipo"] in ("portada", "fin"):
+        if a["fin"] - a["ini"] >= MIN_ESCENA or a["tipo"] in ("gancho", "fin"):
             limpias.append(a)
         elif limpias:
             limpias[-1]["fin"] = a["fin"]
