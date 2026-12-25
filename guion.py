@@ -31,15 +31,18 @@ Reglas:
   y sin decimales ("casi 90 dólares").
 - El gancho y el titulo_reel tratan de la misma noticia y tienen que ser ciertos con los datos: no digas que algo hunde,
   sacude o arrastra a los mercados si otros suben o si los titulares no lo cuentan.
+- Escribe para alguien que no sabe nada de bolsa. Ni el gancho ni el titulo_reel llevan jerga ni anglicismos ("rally",
+  "bajista", "volatilidad", "semiconductores"): di "subida", "caída", "fabricantes de chips". Si en el resto del guion hace
+  falta un término de bolsa, explícalo en pocas palabras la primera vez ("el rally de Navidad, la subida típica de estas fechas").
 - No des una causa ("arrastrado por...", "impulsado por...") si no aparece en los titulares.
 - Nunca recomiendes comprar o vender nada. Es información, no asesoramiento.
 - El guion del reel debe leerse en voz alta en 50-55 segundos: entre 115 y 140 palabras, contando que las cifras se leen largas.
 - Estructura que mejor funciona en cuentas de bolsa en español:
   1. GANCHO (campo "gancho", entre 4 y 8 palabras y máx. 45 letras; se dice en 2 segundos): una pregunta que despierte curiosidad sobre la
-     noticia más llamativa del día, con palabras de la calle, sin cifras y sin dar la respuesta ("¿Quién frenó ayer al
-     Nasdaq?", "¿Por qué se hunde el petróleo?"). Nada de saludos. No prometas nada que el guion no conteste: usa "por qué"
+     noticia más llamativa del día, con palabras de la calle, sin cifras y sin dar la respuesta ("¿Quién frenó ayer a
+     Wall Street?", "¿Por qué se hunde el petróleo?"). Nada de saludos. No prometas nada que el guion no conteste: usa "por qué"
      solo si los titulares dicen la causa; si no, pregunta otra cosa que los datos sí respondan ("¿Quién ganó más
-     ayer?").
+     ayer?"). Tampoco preguntes por el futuro ("¿Subirá la bolsa?"): eso queda para el CIERRE.
   2. RESPUESTA (primera frase de "guion_reel", máx. 14 palabras): contesta al gancho con UN solo mercado, por su nombre, y su
      variación exacta ("El Nasdaq se deja un 1,14% por las tecnológicas."). La causa completa puede ir en la frase siguiente.
      No repitas el gancho dentro de "guion_reel".
@@ -111,13 +114,16 @@ def generar(cliente, contenido, instrucciones=INSTRUCCIONES):
     return None
 
 
+JERGA = re.compile(r"\b(rall(y|ies)|bull|bear|alcistas?|bajistas?|volatilidad|semiconductor(es)?|futuros|commodit(y|ies)"
+                   r"|yields?|spreads?|selloff|sell-off|hawkish|dovish|tapering|bps)\b", re.I)
 GANCHO_SEGURO = "¿Subieron o bajaron las bolsas?"   # el resumen siempre lo contesta
 
 
 def revisar_gancho(guion):
-    """El gancho tiene que ser una sola pregunta corta: es lo primero que se oye y ocupa toda la pantalla."""
+    """El gancho tiene que ser una sola pregunta corta y sin jerga: es lo primero que se oye y ocupa toda la pantalla."""
     gancho = " ".join(str(guion.get("gancho") or "").split())
-    if not re.fullmatch(r"¿[^?!.…]+\?", gancho) or len(gancho.split()) < 3 or len(gancho) > 55:
+    if not re.fullmatch(r"¿[^?!.…]+\?", gancho) or len(gancho.split()) < 3 or len(gancho) > 55 \
+            or JERGA.search(gancho):
         print(f"Aviso: gancho no válido ({gancho!r}), uso el de reserva")
         gancho = GANCHO_SEGURO
     guion["gancho"] = gancho
