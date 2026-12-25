@@ -22,6 +22,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     outputs:
       hoy: ${{ steps.fecha.outputs.hoy }}
+      hay: ${{ steps.datos.outputs.hay }}   # vacío = festivo en Wall Street y Europa: no se genera ni se publica
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,14 +35,20 @@ jobs:
       - id: fecha
         run: echo "hoy=$(date +%F)" >> "$GITHUB_OUTPUT"
       - name: Recoger datos
-        run: python recoger.py
+        id: datos
+        run: |
+          python recoger.py
+          if [ -f "datos/$(date +%F).json" ]; then echo "hay=si" >> "$GITHUB_OUTPUT"; fi
       - name: Escribir guion
+        if: steps.datos.outputs.hay
         run: python guion.py
       - name: Generar historias y reel
+        if: steps.datos.outputs.hay
         run: |
           python historias.py
           python reel.py
       - name: Guardar contenido
+        if: steps.datos.outputs.hay
         uses: actions/upload-artifact@v4
         with:
           name: contenido-${{ steps.fecha.outputs.hoy }}
@@ -53,7 +60,7 @@ jobs:
   # Deja el reel y su texto en una "release" pública del día. De ahí los coge la tarea que los sube a TikTok a las 8:00.
   tiktok:
     needs: generar
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' && needs.generar.outputs.hay
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -77,7 +84,7 @@ jobs:
 
   publicar:
     needs: generar
-    if: vars.PUBLICAR_AUTO == 'true'
+    if: vars.PUBLICAR_AUTO == 'true' && needs.generar.outputs.hay
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: github-pages

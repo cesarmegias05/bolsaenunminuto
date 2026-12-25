@@ -37,6 +37,7 @@ Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambi
   Se descarga desde la pestaña Actions → la ejecución del día → "Artifacts". También se puede lanzar a mano ("Run workflow").
 - Para que además lo publique solo a las 8:00: crear la variable de repositorio `PUBLICAR_AUTO` = `true`
   (Settings → Secrets and variables → Actions → Variables). Requiere repositorio **público** (GitHub Pages gratis) y Pages con Source "GitHub Actions".
+- Tras un festivo en el que no abren ni Wall Street ni Europa (25-dic, 1-ene, Viernes Santo) no hay reel. Si solo cierra algún mercado, se omite ese.
 - `publicar.py` sube el reel y las historias con la API de Instagram.
 - `.github/workflows/prueba_conexion.yml` comprueba el token sin publicar nada.
 - Si algo falla, `.github/workflows/reintentar.yml` repite solo lo que falta cada 10 minutos hasta que se publica o acaba el día.
