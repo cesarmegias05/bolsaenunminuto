@@ -38,23 +38,24 @@ NAVIDAD = {
         ("un toro de bronce de más de 3 toneladas.", dato("3.200 kg", "De bronce", "eeuu")),
         ("La policía se lo llevó. Pero la gente protestó, y el toro acabó a dos calles de allí, donde sigue hoy.", libre("eeuu")),
         # en.wikipedia.org/wiki/Santa_Claus_rally (Stock Trader's Almanac)
-        ("Dos. Existe el rally de Navidad:", libre("velas")),
-        ("los 5 últimos días de bolsa del año y los 2 primeros del siguiente.", dato("5 + 2", "Días de bolsa", "velas")),
-        ("En Wall Street, la subida media histórica de esos días es del 1,3%.", dato("+1,3%", "De media", "velas")),
+        ("Dos. En Navidad, la bolsa suele subir.", {"tipo": "signo", "signo": 1, "fondo": "velas"}),
+        ("Lo llaman el rally de Navidad, porque un rally es una racha de subidas.", libre("velas")),
+        ("Son los 5 últimos días de bolsa del año y los 2 primeros del siguiente.", dato("5 + 2", "Días de bolsa", "velas")),
+        ("En esos días, Wall Street gana de media un 1,3%.", dato("+1,3%", "De media", "velas")),
         ("Aunque no se cumple todos los años.", libre("velas")),
         # nippon.com/en/japan-data/h01927
-        ("Y tres. El Nikkei japonés marcó un récord el último día de bolsa de 1989,", libre("asia")),
+        ("Y tres. La bolsa de Japón marcó un récord el último día de bolsa de 1989,", libre("asia")),
         ("y tardó 34 años en superarlo.", dato("34 años", "Para volver al récord", "asia")),
         ("¿Cuál no conocías?", libre("velas")),
         ("Te leo en comentarios.", {"tipo": "fin", "fondo": "velas", "titulo": "¿Cuál no conocías?", "clave": "conocías"}),
     ],
     "descripcion": "El toro de Wall Street llegó sin permiso.\n\nHoy no hay cierres nuevos que contar, así que van tres "
-                   "curiosidades: el toro que apareció de noche, el rally de Navidad y el récord que Japón tardó 34 años "
+                   "curiosidades: el toro que apareció de noche, por qué se habla del rally de Navidad (una racha de subidas) y el récord que Japón tardó 34 años "
                    "en superar.\n\n¿Cuál no conocías? Te leo en comentarios." + PIE,
     "historias": [
         ("El toro llegó sin permiso", "Un escultor lo dejó de noche frente a la bolsa de Nueva York en diciembre de 1989. Pesa más de 3 toneladas.", "eeuu"),
-        ("El rally de Navidad", "Los 5 últimos días de bolsa del año y los 2 primeros del siguiente suben de media un 1,3% en Wall Street. No todos los años.", "velas"),
-        ("34 años para un récord", "El Nikkei japonés marcó máximos el último día de bolsa de 1989. No los superó hasta febrero de 2024.", "asia"),
+        ("El rally de Navidad", "Un rally es una racha de subidas. Wall Street gana de media un 1,3% entre los 5 últimos días de bolsa del año y los 2 primeros del siguiente.", "velas"),
+        ("34 años para un récord", "La bolsa de Japón marcó un récord el último día de bolsa de 1989. No lo superó hasta febrero de 2024.", "asia"),
     ],
 }
 
