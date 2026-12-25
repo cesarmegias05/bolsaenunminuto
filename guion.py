@@ -41,8 +41,9 @@ Reglas:
   1. GANCHO (campo "gancho", entre 4 y 8 palabras y máx. 45 letras; se dice en 2 segundos): una pregunta que despierte curiosidad sobre la
      noticia más llamativa del día, con palabras de la calle, sin cifras y sin dar la respuesta ("¿Quién frenó ayer a
      Wall Street?", "¿Por qué se hunde el petróleo?"). Nada de saludos. No prometas nada que el guion no conteste: usa "por qué"
-     solo si los titulares dicen la causa; si no, pregunta otra cosa que los datos sí respondan ("¿Quién ganó más
-     ayer?"). Tampoco preguntes por el futuro ("¿Subirá la bolsa?"): eso queda para el CIERRE.
+     solo si los titulares dicen la causa; si no, pregunta otra cosa que los datos sí respondan ("¿Qué bolsa subió
+     más ayer?"). Tiene que entenderse sola que va de la bolsa: nombra la bolsa, el petróleo, el oro... y evita frases con
+     doble sentido ("las compras navideñas" suena a regalos). Tampoco preguntes por el futuro ("¿Subirá la bolsa?"): eso queda para el CIERRE.
   2. RESPUESTA (primera frase de "guion_reel", máx. 14 palabras): contesta al gancho con UN solo mercado, por su nombre, y su
      variación exacta ("El Nasdaq se deja un 1,14% por las tecnológicas."). La causa completa puede ir en la frase siguiente.
      No repitas el gancho dentro de "guion_reel".
