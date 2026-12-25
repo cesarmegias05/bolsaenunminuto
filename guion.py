@@ -186,6 +186,7 @@ def main():
     salida = Path("datos") / f"{hoy}-guion.json"
     salida.write_text(json.dumps(guion, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Guardado {salida}")
+    print("Portada:", guion["titulo_reel"])
     print(guion["gancho"], guion["guion_reel"])
 
 
