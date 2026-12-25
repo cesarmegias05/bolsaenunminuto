@@ -1,13 +1,17 @@
 """Paso 2a: recoge datos de mercado y titulares, y los guarda en datos/AAAA-MM-DD.json."""
 import json
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import feedparser
 import yfinance as yf
+from dateutil.easter import easter
 
 from config import FEEDS, HORAS_NOTICIAS, MERCADOS, NOTICIAS_POR_FUENTE
+
+OCCIDENTE = {"^GSPC", "^IXIC", "^DJI", "^STOXX50E", "^IBEX", "^GDAXI"}
 
 
 def cierres(simbolo):
@@ -89,9 +93,38 @@ def noticias():
     return resultado
 
 
+def ultima_sesion(hoy):
+    """Día laborable anterior a hoy."""
+    dia = hoy - timedelta(days=1)
+    while dia.weekday() > 4:
+        dia -= timedelta(days=1)
+    return dia
+
+
+def cierran_todos(dia):
+    """Festivos en los que no abren ni Wall Street ni las bolsas europeas."""
+    return (dia.month, dia.day) in ((12, 25), (1, 1)) or dia == easter(dia.year) - timedelta(days=2)
+
+
+def solo_recientes(mercados, sesion):
+    """Quita los mercados que no abrieron en la última sesión: su cifra es de un día anterior."""
+    recientes = [m for m in mercados if m["fecha"] >= f"{sesion}"]
+    for m in mercados:
+        if m not in recientes:
+            print(f"{m['nombre']}: fuera, su último cierre es del {m['fecha']}")
+    return recientes
+
+
 def main():
-    hoy = datetime.now().strftime("%Y-%m-%d")
-    datos = {"fecha": hoy, "mercados": datos_mercado(), "noticias": noticias()}
+    ahora = datetime.now()
+    hoy, sesion = ahora.strftime("%Y-%m-%d"), ultima_sesion(ahora.date())
+    if cierran_todos(sesion):   # sin archivo de datos, diario.yml llama a curiosidades.py
+        print(f"Festivo: el {sesion} no abrieron ni Wall Street ni Europa, hoy tocan curiosidades")
+        return
+    mercados = solo_recientes(datos_mercado(), sesion)
+    if not any(m["simbolo"] in OCCIDENTE for m in mercados):   # fallo de Yahoo: en rojo, y reintentar.yml lo repite
+        sys.exit(f"Ni Wall Street ni Europa tienen datos del {sesion}")
+    datos = {"fecha": hoy, "mercados": mercados, "noticias": noticias()}
     salida = Path("datos") / f"{hoy}.json"
     salida.parent.mkdir(exist_ok=True)
     salida.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")

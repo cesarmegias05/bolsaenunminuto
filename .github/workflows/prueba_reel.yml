@@ -7,6 +7,9 @@ on:
       voz:
         description: "Voz de Gemini (vacío = la habitual)"
         default: ""
+      curiosidades:
+        description: "Fecha del vídeo de curiosidades, p. ej. 2027-01-02 (vacío = reel normal de hoy)"
+        default: ""
 
 concurrency:
   group: prueba-reel
@@ -31,9 +34,15 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -r requirements.txt
       - run: python recoger.py
+        if: inputs.curiosidades == ''
       - run: python guion.py
+        if: inputs.curiosidades == ''
       - run: python historias.py
+        if: inputs.curiosidades == ''
       - run: python reel.py
+        if: inputs.curiosidades == ''
+      - run: python curiosidades.py ${{ inputs.curiosidades }}
+        if: inputs.curiosidades != ''
       - uses: actions/upload-artifact@v4
         with:
           name: prueba

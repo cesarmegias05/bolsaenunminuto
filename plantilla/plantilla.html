@@ -90,7 +90,7 @@ window.cuadro=async t=>{
   // tono verde/rojo según el mercado
   const p=e.tipo==='mercado'||e.tipo==='portada'?e.m?.variacion_pct:e.tipo==='tablero'?e.ms.reduce((a,m)=>a+m.variacion_pct,0):null,tn=$('#tono');
   tn.style.opacity=p==null?0:.5*lim(u/.4);if(p!=null)tn.style.background=`radial-gradient(900px 700px at 50% 108%,${p>=0?'#12b765':'#e0283c'},transparent)`;
-  $('#f').style.filter=`brightness(${e.tipo==='portada'||e.tipo==='fin'?.62:e.tipo[1]==='_'?.6:1.15}) saturate(1.1)`;
+  $('#f').style.filter=`brightness(${['portada','fin','cifra'].includes(e.tipo)?.62:e.tipo[1]==='_'?.6:1.15}) saturate(1.1)`;
   $('#barra i').style.width=100*t/(D.dur||1)+'%';
   nodos.forEach((n,i)=>{const s=D.escenas[i],q=t-s.ini,sal=t-(s.fin-.16);const v=i===k;n.style.display=v?'':'none';if(!v)return;
     const fijo=i===0||s.tipo[1]==='_',en=fijo?1:rebote(q/.75),fu=i<nodos.length-1&&s.tipo[1]!=='_'?lim(sal/.16):0;

@@ -34,13 +34,21 @@ jobs:
       - id: fecha
         run: echo "hoy=$(date +%F)" >> "$GITHUB_OUTPUT"
       - name: Recoger datos
-        run: python recoger.py
+        id: datos
+        run: |
+          python recoger.py
+          if [ -f "datos/$(date +%F).json" ]; then echo "hay=si" >> "$GITHUB_OUTPUT"; fi
       - name: Escribir guion
+        if: steps.datos.outputs.hay
         run: python guion.py
       - name: Generar historias y reel
+        if: steps.datos.outputs.hay
         run: |
           python historias.py
           python reel.py
+      - name: Generar curiosidades (festivo en Wall Street y Europa)
+        if: "!steps.datos.outputs.hay"
+        run: python curiosidades.py
       - name: Guardar contenido
         uses: actions/upload-artifact@v4
         with:
