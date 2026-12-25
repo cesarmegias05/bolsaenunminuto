@@ -31,17 +31,24 @@ PARTES = [
 TEXTO = " ".join(frase for frase, _ in PARTES)
 
 
+def escenas_de(partes, palabras, total):
+    """Pone a cada escena el inicio y el fin de la frase que la acompaña."""
+    escenas, n = [], 0
+    for frase, escena in partes:
+        escenas.append({**escena, "ini": max(palabras[n]["ini"] - 0.1, 0) if n else 0.0})
+        n += len(frase.split())
+    for a, b in zip(escenas, escenas[1:] + [{"ini": total}]):
+        a["fin"] = b["ini"]
+    return escenas
+
+
 def main():
     dia = sys.argv[1]
     carpeta = Path("salida") / "presentacion"
     voz, palabras = voz_y_tiempos(TEXTO, carpeta)
     total = round(palabras[-1]["fin"] + COLA, 2)
-    escenas, n = [], 0
-    for frase, escena in PARTES:
-        escenas.append({**escena, "ini": max(palabras[n]["ini"] - 0.1, 0) if n else 0.0})
-        n += len(frase.split())
-    for a, b in zip(escenas, escenas[1:] + [{"ini": total}]):
-        a["fin"] = b["ini"]
+    escenas = escenas_de(PARTES, palabras, total)
+    for a in escenas:
         if a["tipo"] == "muestras":
             a["imgs"] = [(Path("salida") / dia / f"historia_{i}.jpg").resolve().as_uri() for i in (2, 5, 1)]
     montar({"dur": total, "fecha": "@bolsaenunminuto", "etiqueta": "EMPIEZA AQUÍ",

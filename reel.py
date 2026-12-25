@@ -42,6 +42,12 @@ def voz_y_tiempos(texto, carpeta):
     return voz, [{"t": p["t"], "ini": p["ini"] + INICIO_VOZ, "fin": p["fin"] + INICIO_VOZ} for p in palabras]
 
 
+def proximo(hoy):
+    """Aviso final. Los reels salen de martes a sábado, así que el sábado se cita para el martes."""
+    sabado = datetime.strptime(hoy, "%Y-%m-%d").weekday() == 5
+    return "El martes a las 8:00, más" if sabado else "Mañana a las 8:00, más"
+
+
 def montar(spec, voz, carpeta):
     """Dibuja el vídeo y lo une con la voz y la música: portada.jpg y reel.mp4 en `carpeta`."""
     total = spec["dur"]
@@ -76,6 +82,7 @@ def main():
 
     total = round(palabras[-1]["fin"] + COLA, 2)
     escenas = crear_escenas(palabras, datos["mercados"], guion["titulo_reel"], total)
+    escenas[-1]["cta"] = proximo(hoy)   # la última es siempre la de cierre
     dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1
     montar({"dur": total, "fecha": fecha_corta(hoy), "etiqueta": f"DÍA {dia}" if dia > 0 else "HOY",
             "titulo": guion["titulo_reel"], "clave": guion.get("palabra_clave", ""),

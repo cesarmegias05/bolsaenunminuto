@@ -118,8 +118,8 @@ def solo_recientes(mercados, sesion):
 def main():
     ahora = datetime.now()
     hoy, sesion = ahora.strftime("%Y-%m-%d"), ultima_sesion(ahora.date())
-    if cierran_todos(sesion):   # sin archivo de datos, diario.yml no genera ni publica nada
-        print(f"Festivo: el {sesion} no abrieron ni Wall Street ni Europa, hoy no hay reel")
+    if cierran_todos(sesion):   # sin archivo de datos, diario.yml llama a curiosidades.py
+        print(f"Festivo: el {sesion} no abrieron ni Wall Street ni Europa, hoy tocan curiosidades")
         return
     mercados = solo_recientes(datos_mercado(), sesion)
     if not any(m["simbolo"] in OCCIDENTE for m in mercados):   # fallo de Yahoo: en rojo, y reintentar.yml lo repite
