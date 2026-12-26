@@ -34,6 +34,8 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 #sub span{display:inline-block;margin:0 .13em;-webkit-text-stroke:.17em #050b1c;paint-order:stroke fill;text-shadow:0 .08em .2em #000a}
 .e-gancho .tit{font-size:204px;line-height:.92;word-spacing:.09em;-webkit-text-stroke:.05em #050b1c;paint-order:stroke fill;text-shadow:0 0 60px #000d,0 6px 14px #000c}
 .e-golpe{text-align:center}.e-golpe .nom{font-size:120px;white-space:nowrap;text-shadow:0 4px 24px #000}.e-golpe .cifra{font-size:330px;color:inherit}.e-golpe .fl{font-size:560px}.e-golpe .signo{margin-top:50px}
+.e-imagen{text-align:center}.e-imagen .tit{font-size:124px}.e-imagen .dia{font-size:44px;margin-bottom:30px}.e-imagen .cifra{font-size:260px}.e-imagen .signo{font-size:330px}
+.e-curva .pct{font-size:170px}.e-lista .fila span{white-space:nowrap}.e-lista .total{background:var(--oro);color:#0b1630;border-color:var(--oro)}
 /* historias */
 .h .tit{font-size:118px;margin-bottom:40px}.txt{font-size:54px;line-height:1.32;font-weight:600;text-shadow:0 2px 16px #000d}
 .tabla .fila{background:#0e1d45f0;height:84px;font-size:43px;margin-bottom:9px;border-radius:24px;padding:0 36px}
@@ -68,6 +70,9 @@ const HTML={
   golpe:e=>{const p=e.m.variacion_pct;return `<div class="nom">${x(e.m.nombre)}</div><div class="${cl(p)}">${e.cifra?`<div class="cifra">${p<0?'−':'+'}${por(p)}</div>`:`<div class="signo">${flecha(p)}</div>`}</div>`},
   signo:e=>`<div class="signo ${cl(e.signo)}">${flecha(e.signo)}</div>`,
   muestras:e=>`<div class="muestras">${e.imgs.map(i=>`<img src="${i}">`).join('')}</div>`,libre:()=>'',
+  imagen:e=>`${e.titulo?`<div class="dia">${x(D.etiqueta)}</div><div class="tit">${titular(e.titulo,e.clave)}</div>`:''}${e.cifra?`<div class="cifra">${x(e.cifra)}</div>`:''}${e.signo?`<div class="signo ${cl(e.signo)}">${flecha(e.signo)}</div>`:''}`,
+  curva:e=>`<div class="panel"><div class="nom">${x(e.pie)}</div><div class="pct ${cl(e.m.variacion_pct)}"><span>${x(e.texto)}</span></div>${grafico(e.m,380)}</div>`,
+  lista:e=>e.filas.map(([a,b])=>`<div class="fila${a[0]==='='?' total':''}"><span>${x(a.replace(/^= /,''))}</span><span class="v">${x(b)}</span></div>`).join(''),
 fin:e=>`<div class="tit">${titular(e.titulo||'¿Tú qué opinas?',e.clave||'opinas')}</div><p>${x(e.texto||'Te leo en comentarios')}</p><div class="cta">${x(e.cta||'Mañana a las 8:00, más')}</div>`,
   h_tabla:e=>`<div class="tit">${e.titulo?titular(e.titulo,e.clave):'Así cerraron los <em>mercados</em>'}</div><div class="tabla${e.ms.length<8?' pocas':''}">${e.ms.map(fila).join('')}</div>`,
   h_noticia:e=>`<div class="tit">${titular(e.titular,'')}</div><div class="txt">${x(e.texto)}</div>${e.m?`<div style="height:56px"></div>${panel(e.m,190)}`:''}`};
@@ -77,7 +82,7 @@ window.preparar=async d=>{D=d;await document.fonts.load('900 40px Archivo');$('#
     n.querySelectorAll('.tit,.pct,.nom,.cifra').forEach(q=>encoge(q,q.closest('.panel')?808:920));
     const zona=e.tipo[1]==='_'?[320,1585]:[340,1180],tt=n.querySelector('.tit');
     for(let z=118;e.tipo[1]==='_'&&n.offsetHeight>zona[1]-zona[0]&&z>76;)tt.style.fontSize=(z-=4)+'px';if(e.tipo==='gancho')for(let z=parseFloat(getComputedStyle(tt).fontSize);n.offsetHeight>zona[1]-zona[0]&&z>90;)tt.style.fontSize=(z-=4)+'px';const alto=n.offsetHeight;
-    let s=1;if(alto>zona[1]-zona[0])s=(zona[1]-zona[0])/alto;n._s=s;n._y=e.tipo==='fin'?640:e.tipo[1]==='_'&&e.m?350:zona[0]+(zona[1]-zona[0]-alto*s)*(e.tipo==='portada'?.45:.5);
+    let s=1;if(alto>zona[1]-zona[0])s=(zona[1]-zona[0])/alto;n._s=s;n._y=e.tipo==='fin'?640:e.tipo[1]==='_'&&e.m?350:zona[0]+(zona[1]-zona[0]-alto*s)*(e.tipo==='imagen'?0:e.tipo==='portada'?.45:.5);
     n.style.top=n._y+'px';n.style.transformOrigin=e.tipo==='fin'?'center top':'left top';n.style.display='none';return n});
   await Promise.all([...document.images].map(i=>i.decode()));
   if(!d.dur)$('#barra').style.display='none'};
@@ -94,7 +99,7 @@ window.cuadro=async t=>{
   // tono verde/rojo según el mercado
   const p=['mercado','portada','golpe'].includes(e.tipo)?e.m?.variacion_pct:e.tipo==='tablero'?e.ms.reduce((a,m)=>a+m.variacion_pct,0):null,tn=$('#tono');
   tn.style.opacity=p==null?0:.5*lim(u/.4);if(p!=null)tn.style.background=`radial-gradient(900px 700px at 50% 108%,${p>=0?'#12b765':'#e0283c'},transparent)`;
-  $('#f').style.filter=`brightness(${['portada','fin','cifra','golpe'].includes(e.tipo)?.62:e.tipo[1]==='_'?.6:1.15}) saturate(1.1)`;
+  $('#f').style.filter=`brightness(${['portada','fin','cifra','golpe'].includes(e.tipo)?.62:e.tipo[1]==='_'?.6:['curva','lista'].includes(e.tipo)?.72:1.15}) saturate(1.1)`;
   // en el gancho solo se ve la pregunta, y el fondo se acerca más deprisa
   const enGancho=e.tipo==='gancho';for(const q of['#marca','#barra'])$(q).style.opacity=enGancho?0:1;
   if(enGancho)imgs.a.style.transform=`scale(${1.05+.16*t+.22*(1-sale(t/.45))})`;
@@ -105,6 +110,7 @@ window.cuadro=async t=>{
     const cu=fijo?1:sale((q-.08)/.8);
     if(s.tipo==='mercado'){n.querySelector('.val').textContent=por(s.m.variacion_pct,cu)}
     if(s.tipo==='tablero')n.querySelectorAll('.fila').forEach((f,z)=>{const r=rebote((q-z*.11)/.7);f.style.transform=`translateX(${(1-r)*260}px)`;f.style.opacity=lim((q-z*.11)/.15);f.querySelector('.val').textContent=por(s.ms[z].variacion_pct,sale((q-z*.11)/.8))});
+    if(s.tipo==='lista')n.querySelectorAll('.fila').forEach((f,z)=>{const w=q-z*Math.min(.45,(s.fin-s.ini)*.2),r=rebote(w/.7);f.style.transform=`translateX(${(1-r)*260}px)`;f.style.opacity=lim(w/.15)});
     if(s.tipo==='signo'){const r=rebote(q/.6);n.firstChild.style.transform=`translateY(${(1-r)*(s.signo<0?-420:420)}px) scale(${1+.04*q})`}
     if(s.tipo==='muestras')n.querySelectorAll('img').forEach((g,z)=>{const r=rebote((q-z*.13)/.8),l=[-1,1,0][z];g.style.opacity=lim((q-z*.13)/.15);g.style.transform=`translate(${l*265*r}px,${(1-r)*500+Math.abs(l)*46}px) rotate(${l*7*r}deg) scale(${l?.9:1})`});
     if(s.tipo==='gancho'){n.style.transformOrigin='center';n.style.transform=`scale(${1.14-.14*sale(q/.3)+.012*q})`;
@@ -116,7 +122,7 @@ window.cuadro=async t=>{
       n.querySelector('.halo').setAttribute('r',30+9*Math.sin(t*6))}
     if(s.tipo==='fin'){const c=n.querySelector('.cta');c.style.transform=`scale(${1+.03*Math.sin(t*7)})`}});
   // subtítulos: cada palabra salta cuando se dice y la que suena va en amarillo
-  const g=e.tipo==='fin'||enGancho?null:(D.grupos||[]).find(g=>t>=g.ini&&t<g.fin),sub=$('#sub');
+  const g=e.tipo==='fin'||enGancho||e.tipo==='imagen'&&e.titulo?null:(D.grupos||[]).find(g=>t>=g.ini&&t<g.fin),sub=$('#sub');
   if(g!==grupoActual){grupoActual=g;sub.innerHTML=g?g.palabras.map(w=>`<span>${x(w.t)}</span>`).join(' '):'';
     if(g){sub.style.fontSize=(g.libre?132:102)+'px';sub.style.top=(g.libre?900:1365)+'px';let s=g.libre?132:102;while([...sub.children].some(c=>c.offsetWidth>930)&&s>50)sub.style.fontSize=(s-=4)+'px'}}
   if(g)g.palabras.forEach((w,i)=>{const n=sub.children[i],q=t-w.ini,act=q>=0&&t<(g.palabras[i+1]?.ini??g.fin),r=rebote((q+.05)/.42);

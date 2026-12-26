@@ -1,12 +1,12 @@
-# Cada mañana de martes a sábado (resumen de la sesión de lunes a viernes):
-# recoge datos, escribe el guion y genera historias y reel.
+# Cada mañana genera historias y reel: de martes a sábado, el resumen de la última sesión;
+# domingos, lunes y tras un festivo, un vídeo de curiosidades.py.
 # Si la variable del repositorio PUBLICAR_AUTO vale "true", además lo publica en Instagram a las 8:00 (Madrid).
 # Mientras no, el contenido queda para descargar en la pestaña Actions (apartado "Artifacts").
 name: Contenido diario
 
 on:
   schedule:
-    - cron: "15 5 * * 2-6"   # 5:15 UTC = 6:15 (invierno) / 7:15 (verano) en Madrid
+    - cron: "15 5 * * *"     # 5:15 UTC = 6:15 (invierno) / 7:15 (verano) en Madrid
   workflow_dispatch:          # OJO: a mano también publica. Para probar sin publicar: prueba_reel.yml
 
 concurrency: diario
@@ -46,7 +46,7 @@ jobs:
         run: |
           python historias.py
           python reel.py
-      - name: Generar curiosidades (festivo en Wall Street y Europa)
+      - name: Generar curiosidades (domingos, lunes y festivos)
         if: "!steps.datos.outputs.hay"
         run: python curiosidades.py
       - name: Guardar contenido

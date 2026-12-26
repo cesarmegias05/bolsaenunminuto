@@ -3,7 +3,8 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),{spawn}=require('child_process');
 const M=process.env.MODULOS||path.join(__dirname,'node_modules'),SEG=8,FPS=30;
 const args=process.argv.slice(2),foto=args.includes('--foto'),lista=args.filter(a=>!a.startsWith('--'));
-const todas=['velas','eeuu','europa','asia','oro','petroleo','bitcoin','divisas'];
+const todas=['velas','eeuu','europa','asia','oro','petroleo','bitcoin','divisas',
+  'toro','oso','muro','calle','amsterdam','barco','doce','bombilla']   // estas, para curiosidades.py;
 const mime={'.js':'text/javascript','.html':'text/html','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const s=http.createServer((q,r)=>{const u=q.url.split('?')[0];
   const f=u.startsWith('/three/')?path.join(M,u):u.startsWith('/tex/')?path.join(M,'three-globe/example/img',u.slice(5)):u==='/archivo.woff2'?path.join(__dirname,'../../plantilla/archivo.woff2'):path.join(__dirname,u);
