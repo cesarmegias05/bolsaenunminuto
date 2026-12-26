@@ -10,6 +10,8 @@ from pathlib import Path
 from google import genai
 from google.genai import errors, types
 
+import pildoras
+
 MODELO = os.environ.get("GEMINI_MODEL", "")
 
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -179,7 +181,10 @@ def main():
     cliente = genai.Client()  # lee la clave de la variable GEMINI_API_KEY
     f = datetime.strptime(hoy, "%Y-%m-%d")
     hoy_es = f"{DIAS[f.weekday()]} {f:%d/%m/%Y}"
-    guion = generar(cliente, json.dumps({"hoy_es": hoy_es, **datos}, ensure_ascii=False))
+    instrucciones = INSTRUCCIONES
+    if pildoras.ACTIVA:   # deja sitio a la curiosidad, que añade reel.py
+        instrucciones = instrucciones.replace("50-55 segundos: entre 115 y 140 palabras", "42-46 segundos: entre 95 y 115 palabras")
+    guion = generar(cliente, json.dumps({"hoy_es": hoy_es, **datos}, ensure_ascii=False), instrucciones)
     if guion is None:
         print("Aviso: Gemini no disponible, uso el guion por plantilla")
         guion = guion_plantilla(datos)

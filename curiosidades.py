@@ -9,9 +9,8 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from escena import crear_grupos
+from escena import crear_grupos, escenas_de
 from historias import fecha_corta, pintar
-from presentacion import escenas_de
 from recoger import sin_cierres_nuevos, ultima_sesion
 from reel import COLA, montar, voz_y_tiempos
 from terminos import TERMINOS, dato, imagen, libre
