@@ -7,13 +7,13 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from escena import crear_escenas, crear_grupos
+from escena import crear_escenas, crear_grupos, crear_portada
 from historias import fecha_corta
 from render import FPS, dibujar, dibujar_video, extraer_fondos
 from voz import generar_voz
 
 INICIO_SERIE = datetime(2026, 12, 22)   # día 1 de la cuenta
-INICIO_VOZ = 0.25                       # la voz arranca casi desde el primer fotograma
+INICIO_VOZ = 0.1                        # la voz arranca casi desde el primer fotograma
 COLA = 2.2                              # segundos de cierre tras la última palabra
 MUSICA = Path(__file__).parent / "musica.mp3"
 
@@ -48,17 +48,25 @@ def proximo(hoy):
     return "El martes a las 8:00, más" if sabado else "Mañana a las 8:00, más"
 
 
+def clave_gancho(guion):
+    """Palabra del gancho que se resalta: la clave del título si aparece; si no, la más larga."""
+    palabras = [p.strip("¿?¡!.,:;") for p in guion["gancho"].split()]
+    clave = guion.get("palabra_clave", "").lower()
+    return clave if clave in [p.lower() for p in palabras] else max(palabras, key=len)
+
+
 def montar(spec, voz, carpeta):
     """Dibuja el vídeo y lo une con la voz y la música: portada.jpg y reel.mp4 en `carpeta`."""
     total = spec["dur"]
+    portada = spec.pop("portada", spec["escenas"][0])
     for e in spec["escenas"]:
         print(f"{e['ini']:6.2f}-{e['fin']:6.2f} {e['tipo']:8} {e['fondo']:9} "
               f"{(e.get('m') or {}).get('nombre', '') or e.get('cifra', '')}")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        spec["nfondo"] = extraer_fondos({e["fondo"] for e in spec["escenas"]}, tmp / "fondos")
+        spec["nfondo"] = extraer_fondos({e["fondo"] for e in [portada, *spec["escenas"]]}, tmp / "fondos")
         spec["fondos"] = (tmp / "fondos").as_uri()
-        dibujar({**spec, "dur": 0, "grupos": []}, [(0, carpeta / "portada.jpg")])   # miniatura en Instagram
+        dibujar({**spec, "dur": 0, "grupos": [], "escenas": [portada]}, [(0, carpeta / "portada.jpg")])   # miniatura en Instagram
         dibujar_video(spec, tmp / "cuadros")
         retraso = int(INICIO_VOZ * 1000)
         subprocess.run([
@@ -78,15 +86,16 @@ def main():
     datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
     guion = json.loads((Path("datos") / f"{hoy}-guion.json").read_text(encoding="utf-8"))
     carpeta = Path("salida") / hoy
-    voz, palabras = voz_y_tiempos(guion["guion_reel"], carpeta)
+    voz, palabras = voz_y_tiempos(f"{guion['gancho']} {guion['guion_reel']}", carpeta)
 
     total = round(palabras[-1]["fin"] + COLA, 2)
-    escenas = crear_escenas(palabras, datos["mercados"], guion["titulo_reel"], total)
+    escenas = crear_escenas(palabras, datos["mercados"], clave_gancho(guion), total)
     escenas[-1]["cta"] = proximo(hoy)   # la última es siempre la de cierre
     dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1
     montar({"dur": total, "fecha": fecha_corta(hoy), "etiqueta": f"DÍA {dia}" if dia > 0 else "HOY",
             "titulo": guion["titulo_reel"], "clave": guion.get("palabra_clave", ""),
-            "escenas": escenas, "grupos": crear_grupos(palabras, escenas)}, voz, carpeta)
+            "portada": crear_portada(guion["titulo_reel"], guion["guion_reel"], datos["mercados"]),
+            "escenas": escenas, "grupos": crear_grupos(palabras[len(guion["gancho"].split()):], escenas)}, voz, carpeta)
 
 
 if __name__ == "__main__":
