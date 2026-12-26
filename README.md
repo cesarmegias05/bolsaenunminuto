@@ -34,11 +34,11 @@ python reel.py
 Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambiar con la variable `GEMINI_MODEL`.
 
 ## Publicación automática (paso 4)
-- `.github/workflows/diario.yml` genera el contenido en GitHub Actions de martes a sábado (~6:15 en invierno).
+- `.github/workflows/diario.yml` genera el contenido en GitHub Actions todos los días (~6:15 en invierno).
   Se descarga desde la pestaña Actions → la ejecución del día → "Artifacts". También se puede lanzar a mano ("Run workflow").
 - Para que además lo publique solo a las 8:00: crear la variable de repositorio `PUBLICAR_AUTO` = `true`
   (Settings → Secrets and variables → Actions → Variables). Requiere repositorio **público** (GitHub Pages gratis) y Pages con Source "GitHub Actions".
-- Tras un festivo en el que no abren ni Wall Street ni Europa (25-dic, 1-ene, Viernes Santo) sale un vídeo de curiosidades (`curiosidades.py`, textos escritos a mano). Si solo cierra algún mercado, se omite ese.
+- Cuando no hay cierres nuevos sale un vídeo de `curiosidades.py`, con textos escritos a mano: los domingos y los lunes, un término de bolsa explicado (`terminos.py`, 12 vídeos; al acabarse vuelven a empezar), y tras un festivo en el que no abren ni Wall Street ni Europa (25-dic, 1-ene, Viernes Santo), tres curiosidades. Si solo cierra algún mercado, se omite ese.
 - `publicar.py` sube el reel y las historias con la API de Instagram.
 - `.github/workflows/prueba_conexion.yml` comprueba el token sin publicar nada.
 - Si algo falla, `.github/workflows/reintentar.yml` repite solo lo que falta cada 10 minutos hasta que se publica o acaba el día.
@@ -46,7 +46,7 @@ Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambi
 ## TikTok
 TikTok no deja publicar en abierto con una app propia sin auditoría, así que el reel se sube con vidIQ (gratis).
 - `diario.yml` deja el reel y su texto en la release `contenido-AAAA-MM-DD`.
-- Una tarea programada de Claude (no está en este repositorio) la coge sobre las 8:00, de martes a sábado, y la publica en @bolsaenunminuto.
+- Una tarea programada de Claude (no está en este repositorio) la coge sobre las 8:00, todos los días, y la publica en @bolsaenunminuto.
 
 ### Secretos (Settings → Secrets and variables → Actions → New repository secret)
 - `GEMINI_API_KEY`: clave de Google AI Studio (imprescindible desde ya)

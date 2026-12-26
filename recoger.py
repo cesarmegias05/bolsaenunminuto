@@ -106,6 +106,11 @@ def cierran_todos(dia):
     return (dia.month, dia.day) in ((12, 25), (1, 1)) or dia == easter(dia.year) - timedelta(days=2)
 
 
+def sin_cierres_nuevos(hoy):
+    """Domingos, lunes y mañanas tras un festivo: en vez del resumen toca curiosidades.py."""
+    return hoy.weekday() in (6, 0) or cierran_todos(ultima_sesion(hoy))
+
+
 def solo_recientes(mercados, sesion):
     """Quita los mercados que no abrieron en la última sesión: su cifra es de un día anterior."""
     recientes = [m for m in mercados if m["fecha"] >= f"{sesion}"]
@@ -118,8 +123,8 @@ def solo_recientes(mercados, sesion):
 def main():
     ahora = datetime.now()
     hoy, sesion = ahora.strftime("%Y-%m-%d"), ultima_sesion(ahora.date())
-    if cierran_todos(sesion):   # sin archivo de datos, diario.yml llama a curiosidades.py
-        print(f"Festivo: el {sesion} no abrieron ni Wall Street ni Europa, hoy tocan curiosidades")
+    if sin_cierres_nuevos(ahora.date()):   # sin archivo de datos, diario.yml llama a curiosidades.py
+        print("No hay cierres nuevos que contar: hoy toca curiosidades.py")
         return
     mercados = solo_recientes(datos_mercado(), sesion)
     if not any(m["simbolo"] in OCCIDENTE for m in mercados):   # fallo de Yahoo: en rojo, y reintentar.yml lo repite
