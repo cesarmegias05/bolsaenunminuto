@@ -7,7 +7,7 @@ TERMINOS. Cuando se acaban, vuelven a empezar.
 
 def imagen(fondo, titulo="", clave="", cifra="", signo=0):
     """Se ve la escena 3D entera; el texto, si lo hay, va arriba."""
-    return {"tipo": "imagen", "fondo": fondo, "titulo": titulo, "clave": clave, "cifra": cifra, "signo": signo}
+    return {"tipo": "imagen", "fondo": fondo, "titulo": titulo, "clave": clave, "cifra": cifra.replace(" ", "\u00a0"), "signo": signo}
 
 
 def curva(valores, texto="", pie="", fondo="velas"):
@@ -110,7 +110,7 @@ TERMINOS = [
             ("El IBEX 35 es un índice:", dato("35", "Empresas", "europa")),
             ("un grupo con 35 grandes empresas de la bolsa española.", imagen("doce")),
             ("En lugar de mirar una por una, miras cómo va el grupo.", curva(SUBE, "+1%", "El grupo entero")),
-            ("Pero no todas cuentan igual: las más grandes mueven más el índice.", lista(("Empresa grande", "Pesa más"), ("Empresa pequeña", "Pesa menos"))),
+            ("Pero no todas cuentan igual: las más grandes mueven más el índice.", lista(("Grande", "Pesa más"), ("Pequeña", "Pesa menos"))),
             ("Por eso el IBEX puede subir aunque la mayoría de sus empresas baje.", libre("europa")),
             ("Cada país tiene los suyos: el DAX en Alemania, el Nikkei en Japón, y el S&P 500 en Estados Unidos.", lista(("Alemania", "DAX"), ("Japón", "Nikkei"), ("EE. UU.", "S&P 500"), fondo="asia")),
             *CIERRE],
@@ -169,14 +169,14 @@ TERMINOS = [
     }, {
         "titulo": "¿Cuánto vale una empresa?", "clave": "vale", "fondo": "calle",
         "partes": [
-            ("¿Cómo se sabe cuánto vale una empresa en bolsa?", imagen("calle", "¿Cuánto vale una empresa?", "vale")),
+            ("¿Cómo se sabe cuánto vale una empresa en bolsa?", imagen("oro", "¿Cuánto vale una empresa?", "vale")),
             ("Con una multiplicación:", libre("eeuu")),
             ("el precio de la acción por el número de acciones.", lista(("Precio", ""), ("x Acciones", ""), ("= Valor en bolsa", ""))),
             ("Se llama capitalización.", imagen("calle")),
             ("Imagina una empresa con 1 millón de acciones a 50 euros. Vale 50 millones.", lista(("Acciones", "1 millón"), ("Precio", "50 €"), ("= Vale", "50 millones €"))),
             ("Por eso una acción de pocos euros puede ser de una empresa enorme.", imagen("doce")),
-            ("Y cuidado con el inglés: su «billion» son mil millones.", lista(("Billion", "Mil millones"), fondo="divisas")),
-            ("Nuestro billón es mil veces más: un millón de millones.", lista(("Billion", "Mil millones"), ("Billón", "Un millón de millones"), fondo="divisas")),
+            ("Y cuidado con el inglés: su «billion» son mil millones.", lista(("Billion", "9 ceros"), fondo="divisas")),
+            ("Nuestro billón es mil veces más: un millón de millones.", lista(("Billion", "9 ceros"), ("Billón", "12 ceros"), fondo="divisas")),
             *CIERRE],
         "resumen": "La capitalización es lo que vale una empresa en bolsa: el precio de la acción por el número de acciones.",
         "historias": [
@@ -200,7 +200,7 @@ TERMINOS = [
         "titulo": "Vale 10 veces menos y nadie pierde", "clave": "nadie", "fondo": "oro",
         "partes": [
             ("¿Puede una acción valer 10 veces menos sin que nadie pierda?", imagen("oro", "¿10 veces menos y nadie pierde?", "nadie")),
-            ("Sí. Se llama split, que significa dividir.", dato("Split", "Dividir")),
+            ("Sí. Se llama split, que significa dividir.", dato("SPLIT", "Dividir")),
             ("La empresa parte cada acción en varias más pequeñas.", libre("eeuu")),
             ("Si tenías 1 de 1.000 euros, pasas a tener 10 de 100.", lista(("Antes", "1 de 1.000 €"), ("Después", "10 de 100 €"))),
             ("Tienes lo mismo, pero en más trozos, como una pizza cortada en más porciones.", lista(("Antes", "1.000 €"), ("Después", "1.000 €"))),
@@ -215,7 +215,7 @@ TERMINOS = [
     }, {
         "titulo": "¿Qué es salir a bolsa?", "clave": "salir", "fondo": "calle",
         "partes": [
-            ("¿Qué pasa cuando una empresa sale a bolsa?", imagen("calle", "¿Qué pasa al salir a bolsa?", "salir")),
+            ("¿Qué pasa cuando una empresa sale a bolsa?", imagen("doce", "¿Qué pasa al salir a bolsa?", "salir")),
             ("Que vende una parte de sí misma al público por primera vez.", imagen("doce")),
             ("La empresa o sus dueños reciben dinero, y llegan nuevos accionistas.", libre("divisas")),
             ("Antes de empezar se fija un precio. Después lo decide el mercado.", lista(("Antes", "Precio fijado"), ("Después", "Compra y venta"))),

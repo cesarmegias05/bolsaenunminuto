@@ -72,7 +72,7 @@ const HTML={
   muestras:e=>`<div class="muestras">${e.imgs.map(i=>`<img src="${i}">`).join('')}</div>`,libre:()=>'',
   imagen:e=>`${e.titulo?`<div class="dia">${x(D.etiqueta)}</div><div class="tit">${titular(e.titulo,e.clave)}</div>`:''}${e.cifra?`<div class="cifra">${x(e.cifra)}</div>`:''}${e.signo?`<div class="signo ${cl(e.signo)}">${flecha(e.signo)}</div>`:''}`,
   curva:e=>`<div class="panel"><div class="nom">${x(e.pie)}</div><div class="pct ${cl(e.m.variacion_pct)}"><span>${x(e.texto)}</span></div>${grafico(e.m,380)}</div>`,
-  lista:e=>e.filas.map(([a,b])=>`<div class="fila${a[0]==='='?' total':''}"><span>${x(a.replace(/^= /,''))}</span><span class="v">${x(b)}</span></div>`).join(''),
+  lista:e=>e.filas.map(([a,b])=>`<div class="fila${a[0]==='='?' total':''}"><span>${x(a.replace(/^= /,''))}</span><span class="v ${b[0]==='▲'?'s':b[0]==='▼'?'n':''}">${x(b)}</span></div>`).join(''),
 fin:e=>`<div class="tit">${titular(e.titulo||'¿Tú qué opinas?',e.clave||'opinas')}</div><p>${x(e.texto||'Te leo en comentarios')}</p><div class="cta">${x(e.cta||'Mañana a las 8:00, más')}</div>`,
   h_tabla:e=>`<div class="tit">${e.titulo?titular(e.titulo,e.clave):'Así cerraron los <em>mercados</em>'}</div><div class="tabla${e.ms.length<8?' pocas':''}">${e.ms.map(fila).join('')}</div>`,
   h_noticia:e=>`<div class="tit">${titular(e.titular,'')}</div><div class="txt">${x(e.texto)}</div>${e.m?`<div style="height:56px"></div>${panel(e.m,190)}`:''}`};
