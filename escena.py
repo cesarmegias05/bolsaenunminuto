@@ -71,6 +71,17 @@ def _golpes(frase, marcas, por_nombre, ini):
     return [{**base, "ini": ini}, {**base, "ini": cambio, "cifra": True}]
 
 
+def escenas_de(partes, palabras, total, desde=False):
+    """Pone a cada escena el inicio y el fin de la frase que la acompaña. Con `desde`, no empieza en el segundo 0."""
+    escenas, n = [], 0
+    for frase, escena in partes:
+        escenas.append({**escena, "ini": max(palabras[n]["ini"] - 0.1, 0) if n or desde else 0.0})
+        n += len(frase.split())
+    for a, b in zip(escenas, escenas[1:] + [{"ini": total}]):
+        a["fin"] = b["ini"]
+    return escenas
+
+
 def crear_portada(titulo, texto, mercados):
     """Miniatura del perfil: título y el primer mercado del que habla el guion."""
     por_nombre = {m["nombre"]: m for m in mercados}

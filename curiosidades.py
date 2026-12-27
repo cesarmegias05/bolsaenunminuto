@@ -9,20 +9,20 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from escena import crear_grupos
+from escena import crear_grupos, escenas_de
 from historias import fecha_corta, pintar
-from presentacion import escenas_de
 from recoger import sin_cierres_nuevos, ultima_sesion
 from reel import COLA, montar, voz_y_tiempos
-from terminos import TERMINOS, dato, imagen, libre
+from terminos import TERMINOS, cierre, dato, imagen, libre
 
 INICIO_TERMINOS = date(2026, 12, 27)   # domingo del primer vídeo de terminos.py
-PIE = "\n\nContenido informativo, no es asesoramiento financiero.\n\n#bolsa #curiosidades #wallstreet #inversion #finanzas"
-PIE_TERMINO = ("\n\n¿Qué término te explicamos otro día? Te leo en comentarios.\n\nContenido informativo, no es asesoramiento "
-               "financiero.\n\n#bolsa #aprendebolsa #educacionfinanciera #inversion #finanzas")
+PIE = " Te leo en comentarios.\n\nContenido informativo, no es asesoramiento financiero.\n\n"
+ETIQUETAS = "#bolsa #curiosidades #wallstreet #inversion #finanzas"
+ETIQUETAS_TERMINO = "#bolsa #aprendebolsa #educacionfinanciera #inversion #finanzas"
 
 NAVIDAD = {
     "titulo": "El toro ilegal de Wall Street", "clave": "ilegal",
+    "pregunta": "¿Sabías lo del toro, sí o no?",
     "partes": [
         ("El toro de Wall Street llegó sin permiso.", imagen("toro", "El toro ilegal de Wall Street", "ilegal")),
         ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
@@ -41,12 +41,10 @@ NAVIDAD = {
         # nippon.com/en/japan-data/h01927
         ("Y tres. La bolsa de Japón marcó un récord el último día de bolsa de 1989,", libre("asia")),
         ("y tardó 34 años en superarlo.", dato("34 años", "Para volver al récord", "asia")),
-        ("¿Cuál no conocías?", libre("velas")),
-        ("Te leo en comentarios.", {"tipo": "fin", "fondo": "velas", "titulo": "¿Cuál no conocías?", "clave": "conocías"}),
     ],
     "descripcion": "El toro de Wall Street llegó sin permiso.\n\nHoy no hay cierres nuevos que contar, así que van tres "
                    "curiosidades: el toro que apareció de noche, por qué se habla del rally de Navidad (una racha de subidas) y el récord que Japón tardó 34 años "
-                   "en superar.\n\n¿Cuál no conocías? Te leo en comentarios." + PIE,
+                   "en superar.\n\n",
     "historias": [
         ("El toro llegó sin permiso", "Un escultor lo dejó de noche frente a la bolsa de Nueva York en diciembre de 1989. Pesa más de 3 toneladas.", "toro"),
         ("El rally de Navidad", "Un rally es una racha de subidas. Wall Street gana de media un 1,3% entre los 5 últimos días de bolsa del año y los 2 primeros del siguiente.", "velas"),
@@ -56,6 +54,7 @@ NAVIDAD = {
 
 ANO_NUEVO = {
     "titulo": "Wall Street era un muro", "clave": "muro",
+    "pregunta": "¿Sabías lo del muro, sí o no?",
     "partes": [
         ("Wall Street se llama así por un muro.", imagen("muro", "Wall Street era un muro", "muro")),
         ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
@@ -72,12 +71,10 @@ ANO_NUEVO = {
         ("Y tres. El Dow Jones empezó en 1896", dato("1896", "Primer Dow Jones", "velas")),
         ("con solo 12 empresas.", imagen("doce", cifra="12")),
         ("La última de aquellas que quedaba, General Electric, salió en 2018.", imagen("bombilla")),
-        ("¿Cuál no conocías?", libre("velas")),
-        ("Te leo en comentarios.", {"tipo": "fin", "fondo": "velas", "titulo": "¿Cuál no conocías?", "clave": "conocías"}),
     ],
     "descripcion": "Wall Street se llama así por un muro.\n\nHoy no hay cierres nuevos que contar, así que van tres "
                    "curiosidades: el muro de Nueva York, la bolsa más antigua del mundo y las 12 empresas con las que "
-                   "empezó el Dow Jones.\n\n¿Cuál no conocías? Te leo en comentarios." + PIE,
+                   "empezó el Dow Jones.\n\n",
     "historias": [
         ("Wall Street era un muro", "En 1653, los holandeses levantaron una empalizada al norte de su colonia. La derribaron en 1699, pero quedó el nombre.", "muro"),
         ("La bolsa más antigua", "Es la de Ámsterdam. Nació en 1602 para negociar acciones de la Compañía de las Indias Orientales.", "amsterdam"),
@@ -87,6 +84,7 @@ ANO_NUEVO = {
 
 VIERNES_SANTO = {
     "titulo": "La peor caída de la historia", "clave": "caída",
+    "pregunta": "¿Tú venderías o aguantarías?",
     "partes": [
         ("El Dow Jones llegó a caer un 22,6% en un solo día.", {"tipo": "portada", "fondo": "eeuu"}),
         ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
@@ -102,12 +100,10 @@ VIERNES_SANTO = {
         # en.wikipedia.org/wiki/Buttonwood_Agreement
         ("Y tres. La bolsa de Nueva York nació en 1792,", dato("1792", "Nueva York", "eeuu")),
         ("con un acuerdo entre 24 corredores.", dato("24", "Corredores", "eeuu")),
-        ("¿Cuál no conocías?", libre("velas")),
-        ("Te leo en comentarios.", {"tipo": "fin", "fondo": "velas", "titulo": "¿Cuál no conocías?", "clave": "conocías"}),
     ],
     "descripcion": "El Dow Jones llegó a caer un 22,6% en un solo día.\n\nHoy no hay cierres nuevos que contar, así que van "
                    "tres curiosidades: el lunes negro, las primeras acciones de Warren Buffett y los 24 corredores que "
-                   "fundaron la bolsa de Nueva York.\n\n¿Cuál no conocías? Te leo en comentarios." + PIE,
+                   "fundaron la bolsa de Nueva York.\n\n",
     "historias": [
         ("Un 22,6% en un día", "El 19 de octubre de 1987, el Dow Jones sufrió su mayor caída diaria en porcentaje. Se conoce como el lunes negro.", "eeuu"),
         ("Buffett empezó con 11 años", "Compró sus primeras acciones a 38 dólares y las vendió a 40. Después pasaron de 200.", "velas"),
@@ -121,8 +117,12 @@ def video_de(hoy: date):
     if hoy.weekday() in (6, 0):
         n = (hoy - INICIO_TERMINOS).days // 7 * 2 + (hoy.weekday() == 0)   # dos por semana
         t = TERMINOS[n % len(TERMINOS)]
-        return {**t, "etiqueta": "APRENDE BOLSA", "descripcion": f"{t['titulo']}\n\n{t['resumen']}{PIE_TERMINO}"}
-    return {"etiqueta": "CURIOSIDADES", **{12: NAVIDAD, 1: ANO_NUEVO}.get(ultima_sesion(hoy).month, VIERNES_SANTO)}
+        v = {**t, "etiqueta": "APRENDE BOLSA", "descripcion": f"{t['titulo']}\n\n{t['resumen']}", "hashtags": ETIQUETAS_TERMINO}
+    else:
+        v = {"etiqueta": "CURIOSIDADES", "hashtags": ETIQUETAS,
+             **{12: NAVIDAD, 1: ANO_NUEVO}.get(ultima_sesion(hoy).month, VIERNES_SANTO)}
+    v["descripcion"] = v["descripcion"].rstrip() + f"\n\n{v['pregunta']}{PIE}{v['hashtags']}"
+    return {**v, "partes": v["partes"] + cierre(v["pregunta"])}
 
 
 def main():
@@ -132,13 +132,14 @@ def main():
     v, carpeta = video_de(date.fromisoformat(hoy)), Path("salida") / hoy
     Path("datos").mkdir(exist_ok=True)
     (Path("datos") / f"{hoy}-guion.json").write_text(   # lo leen publicar.py y la release de TikTok
-        json.dumps({"titulo_reel": v["titulo"], "descripcion": v["descripcion"]}, ensure_ascii=False), encoding="utf-8")
+        json.dumps({"titulo_reel": v["titulo"], "descripcion": v["descripcion"], "pregunta": v["pregunta"]}, ensure_ascii=False), encoding="utf-8")
     pintar([{"tipo": "h_noticia", "titular": t, "texto": x, "fondo": f} for t, x, f in v["historias"]], hoy, carpeta)
 
     voz, palabras = voz_y_tiempos(" ".join(frase for frase, _ in v["partes"]), carpeta)
     total = round(palabras[-1]["fin"] + COLA, 2)
     escenas = escenas_de(v["partes"], palabras, total)
     montar({"dur": total, "fecha": fecha_corta(hoy), "etiqueta": v["etiqueta"], "titulo": v["titulo"], "clave": v["clave"],
+            "pregunta": v["pregunta"],
             "escenas": escenas, "grupos": crear_grupos(palabras, escenas)}, voz, carpeta)
 
 

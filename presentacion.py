@@ -5,7 +5,7 @@ Usa como ejemplo las historias de un día ya generado: python presentacion.py 20
 import sys
 from pathlib import Path
 
-from escena import crear_grupos
+from escena import crear_grupos, escenas_de
 from reel import COLA, montar, voz_y_tiempos
 
 # (frase que se dice, escena que se ve mientras tanto)
@@ -29,17 +29,6 @@ PARTES = [
                                     "texto": "Y entiende la bolsa en un minuto", "cta": "@bolsaenunminuto"}),
 ]
 TEXTO = " ".join(frase for frase, _ in PARTES)
-
-
-def escenas_de(partes, palabras, total):
-    """Pone a cada escena el inicio y el fin de la frase que la acompaña."""
-    escenas, n = [], 0
-    for frase, escena in partes:
-        escenas.append({**escena, "ini": max(palabras[n]["ini"] - 0.1, 0) if n else 0.0})
-        n += len(frase.split())
-    for a, b in zip(escenas, escenas[1:] + [{"ini": total}]):
-        a["fin"] = b["ini"]
-    return escenas
 
 
 def main():

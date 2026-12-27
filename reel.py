@@ -4,10 +4,11 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
-from escena import crear_escenas, crear_grupos, crear_portada
+import pildoras
+from escena import crear_escenas, crear_grupos, crear_portada, escenas_de
 from historias import fecha_corta
 from render import FPS, dibujar, dibujar_video, extraer_fondos
 from voz import generar_voz
@@ -49,6 +50,12 @@ def clave_gancho(guion):
     return clave if clave in [p.lower() for p in palabras] else max(palabras, key=len)
 
 
+def con_curiosidad(cuerpo, partes):
+    """Mete la curiosidad antes de la pregunta final. Devuelve el texto y la posición de su primera palabra."""
+    antes, inicio, pregunta = cuerpo.rpartition("¿")
+    return " ".join([antes.strip(), *(f for f, _ in partes), inicio + pregunta]), len(antes.split())
+
+
 def montar(spec, voz, carpeta):
     """Dibuja el vídeo y lo une con la voz y la música: portada.jpg y reel.mp4 en `carpeta`."""
     total = spec["dur"]
@@ -80,13 +87,30 @@ def main():
     datos = json.loads((Path("datos") / f"{hoy}.json").read_text(encoding="utf-8"))
     guion = json.loads((Path("datos") / f"{hoy}-guion.json").read_text(encoding="utf-8"))
     carpeta = Path("salida") / hoy
-    voz, palabras = voz_y_tiempos(f"{guion['gancho']} {guion['guion_reel']}", carpeta)
+    cuerpo, partes = guion["guion_reel"], []
+    if (pildoras.ACTIVA or "--curiosidad" in sys.argv) and "¿" in cuerpo:
+        partes = pildoras.pildora_de(date.fromisoformat(hoy))
+        cuerpo, i = con_curiosidad(cuerpo, partes)
+        i += len(guion["gancho"].split())
+    voz, palabras = voz_y_tiempos(f"{guion['gancho']} {cuerpo}", carpeta)
 
     total = round(palabras[-1]["fin"] + COLA, 2)
-    escenas = crear_escenas(palabras, datos["mercados"], clave_gancho(guion), total)
+    if partes:
+        j = i + sum(len(f.split()) for f, _ in partes)
+        escenas = crear_escenas(palabras[:i] + palabras[j:], datos["mercados"], clave_gancho(guion), total)
+        ini = palabras[i]["ini"] - 0.1
+        fin = palabras[j]["ini"] - 0.12   # empieza la pregunta final
+        k = next(n for n, e in enumerate(escenas) if e["fin"] >= fin - 0.01)   # la última antes de la curiosidad
+        escenas[k]["fin"] = ini
+        escenas[k + 1:k + 1] = escenas_de(partes, palabras[i:j], fin, desde=True)
+    else:
+        escenas = crear_escenas(palabras, datos["mercados"], clave_gancho(guion), total)
+    if pregunta := guion.get("pregunta"):
+        escenas[-1].update(titulo=pregunta, clave="-")   # la última es siempre la de cierre
     dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1
     montar({"dur": total, "fecha": fecha_corta(hoy), "etiqueta": f"DÍA {dia}" if dia > 0 else "HOY",
             "titulo": guion["titulo_reel"], "clave": guion.get("palabra_clave", ""),
+            "pregunta": pregunta,
             "portada": crear_portada(guion["titulo_reel"], guion["guion_reel"], datos["mercados"]),
             "escenas": escenas, "grupos": crear_grupos(palabras[len(guion["gancho"].split()):], escenas)}, voz, carpeta)
 
