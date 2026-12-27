@@ -38,6 +38,7 @@ Mercados y fuentes se cambian en `config.py`. El modelo de Gemini se puede cambi
   Se descarga desde la pestaña Actions → la ejecución del día → "Artifacts". También se puede lanzar a mano ("Run workflow").
 - Para que además lo publique solo a las 8:00: crear la variable de repositorio `PUBLICAR_AUTO` = `true`
   (Settings → Secrets and variables → Actions → Variables). Requiere repositorio **público** (GitHub Pages gratis) y Pages con Source "GitHub Actions".
+- Cada vídeo lleva una `pregunta` que se contesta con una palabra: sale en pantalla hacia el segundo 8, cierra el vídeo y `publicar.py` la pone como primer comentario del reel.
 - Los reels de los días de bolsa pueden llevar una curiosidad breve antes de la pregunta final (`pildoras.py`, se enciende con `ACTIVA`).
 - Cuando no hay cierres nuevos sale un vídeo de `curiosidades.py`, con textos escritos a mano: los domingos y los lunes, un término de bolsa explicado (`terminos.py`, 12 vídeos; al acabarse vuelven a empezar), y tras un festivo en el que no abren ni Wall Street ni Europa (25-dic, 1-ene, Viernes Santo), tres curiosidades. Si solo cierra algún mercado, se omite ese.
 - `publicar.py` sube el reel y las historias con la API de Instagram.

@@ -36,6 +36,8 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 .e-golpe{text-align:center}.e-golpe .nom{font-size:120px;white-space:nowrap;text-shadow:0 4px 24px #000}.e-golpe .cifra{font-size:330px;color:inherit}.e-golpe .fl{font-size:560px}.e-golpe .signo{margin-top:50px}
 .e-imagen{text-align:center}.e-imagen .tit{font-size:124px}.e-imagen .dia{font-size:44px;margin-bottom:30px}.e-imagen .cifra{font-size:260px}.e-imagen .signo{font-size:330px}
 .e-curva .pct{font-size:170px}.e-lista .fila span{white-space:nowrap}.e-lista .total{background:var(--oro);color:#0b1630;border-color:var(--oro)}
+#burbuja{position:absolute;left:0;right:0;top:1490px;text-align:center;display:none}#burbuja div{display:inline-block;position:relative;background:var(--oro);color:#0b1630;font-weight:900;font-size:54px;line-height:1.05;padding:24px 40px 26px;border-radius:34px;box-shadow:0 18px 50px #000a;white-space:nowrap}
+#burbuja small{display:block;font-size:30px;font-weight:700;margin-top:8px}#burbuja div:after{content:"";position:absolute;left:70px;bottom:-26px;border:26px solid transparent;border-top-color:var(--oro);border-bottom:0;border-left:0}
 /* historias */
 .h .tit{font-size:118px;margin-bottom:40px}.txt{font-size:54px;line-height:1.32;font-weight:600;text-shadow:0 2px 16px #000d}
 .tabla .fila{background:#0e1d45f0;height:84px;font-size:43px;margin-bottom:9px;border-radius:24px;padding:0 36px}
@@ -43,7 +45,7 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 </style>
 <div class="capa" id="f"></div><div class="capa" id="velo"></div><div class="capa" id="tono"></div>
 <div class="capa" id="barra"><i></i></div><div class="capa" id="marca"><b>BOLSA EN 1 MINUTO</b><span></span></div>
-<div id="esc"></div><div id="sub"></div><div class="capa" id="aviso">@bolsaenunminuto · Contenido informativo, no es asesoramiento financiero</div>
+<div id="esc"></div><div id="sub"></div><div id="burbuja"><div><span></span><small>Contesta en comentarios</small></div></div><div class="capa" id="aviso">@bolsaenunminuto · Contenido informativo, no es asesoramiento financiero</div>
 <script>
 const $=q=>document.querySelector(q),lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const sale=x=>1-Math.pow(1-lim(x),4),rebote=x=>{x=lim(x);return x===1?1:1-Math.pow(2,-9*x)*Math.cos(x*8.5)};
@@ -121,6 +123,10 @@ window.cuadro=async t=>{
       n.querySelector('.corte').setAttribute('width',20+pt.x);for(const z of['.pun','.halo']){const o=n.querySelector(z);o.setAttribute('cx',pt.x);o.setAttribute('cy',pt.y)}
       n.querySelector('.halo').setAttribute('r',30+9*Math.sin(t*6))}
     if(s.tipo==='fin'){const c=n.querySelector('.cta');c.style.transform=`scale(${1+.03*Math.sin(t*7)})`}});
+  // pregunta para comentar, hacia el segundo 8: la mayoría no llega al final
+  const bu=$('#burbuja'),qb=t-7.5,verB=D.pregunta&&D.dur>20&&qb>=0&&qb<5.5&&!enGancho&&e.tipo!=='fin';bu.style.display=verB?'block':'none';$('#aviso').style.opacity=verB?0:1;
+  if(verB){const c=bu.firstChild,s=c.querySelector('span');if(!s.textContent){s.textContent=D.pregunta;for(let z=54;c.offsetWidth>940&&z>30;)c.style.fontSize=(z-=2)+'px'}
+    c.style.opacity=lim(qb/.12)*(1-lim((qb-5.3)/.2));c.style.transform=`scale(${.4+.6*rebote(qb/.6)+.025*Math.sin(qb*6)*lim(qb-.6)})`}
   // subtítulos: cada palabra salta cuando se dice y la que suena va en amarillo
   const g=e.tipo==='fin'||enGancho||e.tipo==='imagen'&&e.titulo?null:(D.grupos||[]).find(g=>t>=g.ini&&t<g.fin),sub=$('#sub');
   if(g!==grupoActual){grupoActual=g;sub.innerHTML=g?g.palabras.map(w=>`<span>${x(w.t)}</span>`).join(' '):'';

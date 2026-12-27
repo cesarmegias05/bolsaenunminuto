@@ -21,7 +21,7 @@ API = "https://" + os.environ.get("IG_API_HOST", "graph.facebook.com") + "/" + o
 USUARIO = os.environ["IG_USER_ID"]
 TOKEN = os.environ["IG_TOKEN"]
 BASE = os.environ["MEDIA_BASE"].rstrip("/")
-ESTADO = Path("publicado.json")   # nombre -> {"contenedor": id, "listo": bool}
+ESTADO = Path("publicado.json")   # nombre -> {"contenedor": id, "listo": bool, "id": publicación, "comentado": bool}
 
 
 def llamar(metodo, ruta, **params):
@@ -54,8 +54,8 @@ def esperar_listo(contenedor, minutos=8):
 def publicar(nombre, **campos):
     estado = json.loads(ESTADO.read_text()) if ESTADO.exists() else {}
 
-    def apuntar(contenedor, listo):
-        estado[nombre] = {"contenedor": contenedor, "listo": listo}
+    def apuntar(contenedor, listo, **mas):
+        estado[nombre] = {"contenedor": contenedor, "listo": listo, **mas}
         ESTADO.write_text(json.dumps(estado))
 
     previo = estado.get(nombre)
@@ -76,8 +76,28 @@ def publicar(nombre, **campos):
         esperar_listo(contenedor)
     apuntar(contenedor, False)
     pid = llamar("POST", f"{USUARIO}/media_publish", creation_id=contenedor)["id"]
-    apuntar(contenedor, True)
+    apuntar(contenedor, True, id=pid)
     print(f"{nombre} publicado: {pid}")
+
+
+def comentar(nombre, texto):
+    """Primer comentario del reel: la pregunta del vídeo. Si falla solo avisa, porque el reel ya está publicado."""
+    estado = json.loads(ESTADO.read_text()) if ESTADO.exists() else {}
+    pieza = estado.get(nombre, {})
+    if not pieza.get("id") or pieza.get("comentado"):
+        return
+    for intento in range(3):
+        try:
+            puestos = llamar("GET", f"{pieza['id']}/comments", fields="text")["data"]   # quizá lo puso un intento anterior
+            if not any(c.get("text") == texto for c in puestos):
+                llamar("POST", f"{pieza['id']}/comments", message=texto)
+            pieza["comentado"] = True
+            ESTADO.write_text(json.dumps(estado))
+            print(f"Primer comentario: {texto}")
+            return
+        except RuntimeError as e:
+            print(f"Aviso, comentario: {e}")
+            time.sleep(20)
 
 
 def main():
@@ -103,6 +123,8 @@ def main():
         except RuntimeError as e:
             print(f"Aviso, {nombre}: {e}")
             fallos.append(nombre)
+    if "--solo-historias" not in sys.argv and guion.get("pregunta"):
+        comentar("reel", guion["pregunta"])
     if fallos:  # la ejecución queda en rojo y reintentar.yml la repite
         sys.exit("Sin publicar: " + ", ".join(fallos))
 

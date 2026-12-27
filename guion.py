@@ -52,15 +52,19 @@ Reglas:
   3. AYER: qué pasó en Wall Street, Europa y Asia, con cifras, y POR QUÉ (usa los titulares).
   4. HOY: si los titulares mencionan algo que ocurre hoy o esta semana (datos, resultados, bancos centrales),
      di a qué hay que estar atento. Si no hay nada, omítelo.
-  5. CIERRE: una pregunta directa al espectador para que comente, distinta del gancho (ej. "¿Crees que es momento de comprar o de esperar? Te leo en comentarios").
-- En la descripción, empieza con el gancho y su respuesta, y termina con la misma pregunta.
+  5. CIERRE (campo "pregunta", máx. 40 letras; no la escribas en "guion_reel", se añade sola): una pregunta al espectador que se
+     conteste con UNA palabra, porque da dos opciones o porque es de sí o no, sobre la noticia principal y distinta del gancho
+     ("¿Mañana el Nasdaq sube o baja?", "¿Oro o bitcoin?", "¿Te lo esperabas, sí o no?"). Una sola frase, que se entienda
+     sola. Nunca preguntes si comprar o vender.
+- En la descripción, empieza con el gancho y su respuesta, y termina con la misma pregunta del campo "pregunta".
 
 Devuelve JSON con esta forma exacta:
 {
   "titulo_reel": "gancho para la portada en MAYÚSCULAS, máx. 6 palabras, mejor como pregunta o dato llamativo (ej. ¿SE ACABA LA SUBIDA?)",
   "palabra_clave": "UNA palabra del titulo_reel para resaltar en color, mejor si también está en el gancho",
   "gancho": "la pregunta inicial, entre 4 y 8 palabras, entre ¿ y ?",
-  "guion_reel": "resto de la voz en off, desde la RESPUESTA hasta el CIERRE",
+  "guion_reel": "resto de la voz en off, desde la RESPUESTA hasta HOY, sin la pregunta final",
+  "pregunta": "la pregunta del CIERRE, entre ¿ y ?",
   "descripcion": "texto del post con 3-5 hashtags al final y la frase 'Contenido informativo, no es asesoramiento financiero.'",
   "historias": [
     {"titular": "máx. 8 palabras", "texto": "máx. 25 palabras", "mercado": "nombre del índice relacionado o null"}
@@ -119,6 +123,7 @@ def generar(cliente, contenido, instrucciones=INSTRUCCIONES):
 
 JERGA = re.compile(r"\b(rall(y|ies)|bull|bear|alcistas?|bajistas?|volatilidad|semiconductor(es)?|futuros|commodit(y|ies)"
                    r"|yields?|spreads?|selloff|sell-off|hawkish|dovish|tapering|bps)\b", re.I)
+PREGUNTA_SEGURA = "¿Mañana la bolsa sube o baja?"
 GANCHO_SEGURO = "¿Subieron o bajaron las bolsas?"   # el resumen siempre lo contesta
 
 
@@ -131,6 +136,20 @@ def revisar_gancho(guion):
         gancho = GANCHO_SEGURO
     guion["gancho"] = gancho
     guion["guion_reel"] = guion["guion_reel"].removeprefix(gancho).strip()   # por si lo repite
+    return guion
+
+
+def revisar_pregunta(guion):
+    """La pregunta final se contesta con una palabra: también sale en pantalla y es el primer comentario."""
+    pregunta = " ".join(str(guion.get("pregunta") or "").split())
+    if not re.fullmatch(r"¿[^¿?!.…]+\?", pregunta) or len(pregunta) > 48 or not re.search(r"\b[ou]\b", pregunta) \
+            or re.search(r"\b(compr|vend)", pregunta, re.I):
+        print(f"Aviso: pregunta no válida ({pregunta!r}), uso la de reserva")
+        pregunta = PREGUNTA_SEGURA
+    guion["pregunta"] = pregunta
+    cuerpo = re.sub(r"\s*Te leo en (los )?comentarios\W*$", "", guion["guion_reel"])   # por si ha escrito el cierre
+    cuerpo = re.sub(r"\s*¿[^¿?]*\?\s*$", "", cuerpo)
+    guion["guion_reel"] = f"{cuerpo} {pregunta} Te leo en comentarios."
     return guion
 
 
@@ -157,7 +176,6 @@ def guion_plantilla(datos):
         guion.append(f"En materias primas y cripto, {g}.")
     if estrella:
         guion.append(f"El movimiento más fuerte es el de {estrella['nombre']}.")
-    guion.append("¿Crees que mañana seguirá la tendencia? Te leo en comentarios.")
     historias = [{"titular": f"{m['nombre']}: {m['variacion_pct']:+.1f}%".replace(".", ","),
                   "texto": "Uno de los movimientos más destacados de la última sesión.",
                   "mercado": m["nombre"]} for m in ordenados[:3]]
@@ -166,6 +184,7 @@ def guion_plantilla(datos):
         "palabra_clave": "MERCADOS",
         "gancho": GANCHO_SEGURO,
         "guion_reel": " ".join(guion),
+        "pregunta": PREGUNTA_SEGURA,
         "descripcion": "Resumen de la última sesión en los mercados mundiales en un minuto. "
                        "Contenido informativo, no es asesoramiento financiero. "
                        "#bolsa #mercados #wallstreet #inversion #economia",
@@ -188,7 +207,7 @@ def main():
     if guion is None:
         print("Aviso: Gemini no disponible, uso el guion por plantilla")
         guion = guion_plantilla(datos)
-    revisar_gancho(guion)
+    revisar_pregunta(revisar_gancho(guion))
     salida = Path("datos") / f"{hoy}-guion.json"
     salida.write_text(json.dumps(guion, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Guardado {salida}")

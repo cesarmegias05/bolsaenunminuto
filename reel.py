@@ -105,9 +105,12 @@ def main():
         escenas[k + 1:k + 1] = escenas_de(partes, palabras[i:j], fin, desde=True)
     else:
         escenas = crear_escenas(palabras, datos["mercados"], clave_gancho(guion), total)
+    if pregunta := guion.get("pregunta"):
+        escenas[-1].update(titulo=pregunta, clave="-")   # la última es siempre la de cierre
     dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1
     montar({"dur": total, "fecha": fecha_corta(hoy), "etiqueta": f"DÍA {dia}" if dia > 0 else "HOY",
             "titulo": guion["titulo_reel"], "clave": guion.get("palabra_clave", ""),
+            "pregunta": pregunta,
             "portada": crear_portada(guion["titulo_reel"], guion["guion_reel"], datos["mercados"]),
             "escenas": escenas, "grupos": crear_grupos(palabras[len(guion["gancho"].split()):], escenas)}, voz, carpeta)
 
