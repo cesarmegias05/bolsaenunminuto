@@ -18,6 +18,7 @@ PAISAJE = {"eeuu": "calle", "europa": "torre", "asia": "fuji", "china": "asia", 
 FONDO = {"S&P 500": "calle", "Dow Jones": "calle", "Nasdaq": "chip", "Euro Stoxx 50": "torre", "IBEX 35": "alcala",
          "DAX": "brandeburgo", "Nikkei 225": "fuji", "Hang Seng": "asia",
          "Oro": "oro", "Petróleo Brent": "petroleo", "Bitcoin": "bitcoin", "Euro/Dólar": "divisas"}
+GRAVE = r"\b(guerra|ataqu|atac|bombarde|invasi|invad|muert|mata|victima|atentad|terremot|huracan|incendi|accident|pandemi|tragedi)"
 MIN_ESCENA = 0.9
 
 
@@ -104,6 +105,8 @@ def fondo_gancho(gancho, respuesta, alias, por_nombre):
     citados = [n for r in respuesta for _, n in _buscar(r, alias)]
     if not citados:
         return f if f != "velas" else "calle"
+    if re.search(GRAVE, _normal(gancho)):   # con una desgracia de por medio, nada de estatuas doradas
+        return FONDO[citados[0]]
     return "toro" if por_nombre[citados[0]]["variacion_pct"] >= 0 else "oso"
 
 
