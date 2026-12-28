@@ -61,11 +61,11 @@ ANO_NUEVO = {
         ("La levantaron los holandeses al norte de su colonia, la actual Nueva York.", imagen("muro")),
         ("Los ingleses la derribaron en 1699, pero la calle se quedó con el nombre: la calle del muro.", imagen("valla")),
         # guinnessworldrecords.com/world-records/oldest-stock-exchange
-        ("Dos. La bolsa más antigua del mundo es la de Ámsterdam.", imagen("amsterdam")),
+        ("Otra más: la bolsa más antigua del mundo es la de Ámsterdam.", imagen("amsterdam")),
         ("Nació en 1602,", imagen("amsterdam", cifra="1602")),
         ("para negociar acciones de la Compañía de las Indias Orientales.", imagen("barco")),
         # cityam.com (nacimiento del Dow), npr.org 19-jun-2018 (salida de GE)
-        ("Y tres. El Dow Jones empezó en 1896", dato("1896", "Primer Dow Jones", "velas")),
+        ("Y la última: el Dow Jones empezó en 1896", dato("1896", "Primer Dow Jones", "velas")),
         ("con solo 12 empresas.", imagen("doce", cifra="12")),
         ("La última de aquellas que quedaba, General Electric, salió en 2018.", imagen("bombilla")),
     ],
