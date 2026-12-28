@@ -8,11 +8,17 @@ ALIAS = {r"bitcoin": "Bitcoin", r"oro": "Oro", r"brent|petroleo|crudo": "Petról
          r"dow jones|dow": "Dow Jones", r"s&p": "S&P 500", r"euro stoxx|eurostoxx": "Euro Stoxx 50",
          r"euro/dolar|eurodolar|dolar": "Euro/Dólar"}
 REGIONES = {r"wall street|estados unidos|eeuu": "eeuu", r"europ\w*": "europa",
-            r"asia\w*|japon\w*|chin[ao]s?|tokio|hong kong": "asia"}
+            r"asia\w*|japon\w*|tokio": "asia", r"chin[ao]s?|hong kong": "china",
+            r"espan\w*": "espana", r"aleman\w*": "alemania"}
 INDICES = {"eeuu": ["S&P 500", "Nasdaq", "Dow Jones"], "europa": ["Euro Stoxx 50", "IBEX 35", "DAX"],
            "asia": ["Nikkei 225", "Hang Seng"]}
-FONDO = {**{n: r for r, ns in INDICES.items() for n in ns},
+INDICES |= {"china": INDICES["asia"], "espana": INDICES["europa"], "alemania": INDICES["europa"]}
+# región o mercado -> fondo: sitios que se reconocen de un vistazo
+PAISAJE = {"eeuu": "calle", "europa": "torre", "asia": "fuji", "china": "asia", "espana": "alcala", "alemania": "brandeburgo"}
+FONDO = {"S&P 500": "calle", "Dow Jones": "calle", "Nasdaq": "chip", "Euro Stoxx 50": "torre", "IBEX 35": "alcala",
+         "DAX": "brandeburgo", "Nikkei 225": "fuji", "Hang Seng": "asia",
          "Oro": "oro", "Petróleo Brent": "petroleo", "Bitcoin": "bitcoin", "Euro/Dólar": "divisas"}
+GRAVE = r"\b(guerra|ataqu|atac|bombarde|invasi|invad|muert|mata|victima|atentad|terremot|huracan|incendi|accident|pandemi|tragedi)"
 MIN_ESCENA = 0.9
 
 
@@ -48,7 +54,7 @@ def fondo_de(texto, defecto="velas"):
     if h := _buscar(tokens, ALIAS):
         return FONDO[h[0][1]]
     h = _buscar(tokens, REGIONES)
-    return h[0][1] if h else defecto
+    return PAISAJE[h[0][1]] if h else defecto
 
 
 def _porcentaje(palabra):
@@ -92,13 +98,25 @@ def crear_portada(titulo, texto, mercados):
             "m": por_nombre.get(destacado)}
 
 
+def fondo_gancho(gancho, respuesta, alias, por_nombre):
+    """Oro, petróleo, bitcoin o monedas si se pregunta por ellos; si no, el toro si la respuesta sube y el oso si baja."""
+    if (f := fondo_de(gancho)) in ("oro", "petroleo", "bitcoin", "divisas"):
+        return f
+    citados = [n for r in respuesta for _, n in _buscar(r, alias)]
+    if not citados:
+        return f if f != "velas" else "calle"
+    if re.search(GRAVE, _normal(gancho)):   # con una desgracia de por medio, nada de estatuas doradas
+        return FONDO[citados[0]]
+    return "toro" if por_nombre[citados[0]]["variacion_pct"] >= 0 else "oso"
+
+
 def crear_escenas(palabras, mercados, clave, total):
     """La primera frase es siempre el gancho; la segunda, su respuesta."""
     por_nombre = {m["nombre"]: m for m in mercados}
     alias = {k: v for k, v in ALIAS.items() if v in por_nombre}
     fs = frases(palabras)
     gancho = " ".join(w["t"] for w in fs[0])
-    esc = [{"tipo": "gancho", "ini": 0.0, "fondo": fondo_de(gancho), "titulo": gancho, "clave": clave,
+    esc = [{"tipo": "gancho", "ini": 0.0, "fondo": fondo_gancho(gancho, fs[1:2], alias, por_nombre), "titulo": gancho, "clave": clave,
             "tiempos": [w["ini"] for w in fs[0]]}]
     fondo = "velas"
     for i, f in enumerate(fs[1:], 1):
@@ -115,7 +133,8 @@ def crear_escenas(palabras, mercados, clave, total):
         marcas = [(p, "m", n) for p, n in _buscar(f, alias)]
         regiones = _buscar(f, REGIONES)
         if regiones:
-            fondo = regiones[0][1]
+            region = regiones[0][1]
+            fondo = PAISAJE[region]
         elif marcas:
             fondo = FONDO[marcas[0][2]]
         else:
@@ -131,7 +150,7 @@ def crear_escenas(palabras, mercados, clave, total):
             fondo = esc[-1]["fondo"]
             continue
         if regiones and regiones[0][0] < marcas[0][0]:
-            ms = [por_nombre[n] for n in INDICES[fondo] if n in por_nombre]
+            ms = [por_nombre[n] for n in INDICES[region] if n in por_nombre]
             esc.append({"tipo": "tablero" if ms else "libre", "ini": ini, "fondo": fondo, "ms": ms})
         elif marcas[0][0] > 0:                               # frase que empieza sin mercado: se adelanta el primero
             marcas[0] = (0, *marcas[0][1:])

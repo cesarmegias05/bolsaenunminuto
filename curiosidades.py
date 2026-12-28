@@ -25,8 +25,6 @@ NAVIDAD = {
     "pregunta": "¿Sabías lo del toro, sí o no?",
     "partes": [
         ("El toro de Wall Street llegó sin permiso.", imagen("toro", "El toro ilegal de Wall Street", "ilegal")),
-        ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
-        ("tres curiosidades de la bolsa.", dato("3", "Curiosidades", "velas")),
         # en.wikipedia.org/wiki/Charging_Bull
         ("Una. En diciembre de 1989,", dato("1989", "Diciembre", "eeuu")),
         ("un escultor dejó de noche, frente a la bolsa de Nueva York,", imagen("calle")),
@@ -56,19 +54,18 @@ ANO_NUEVO = {
     "titulo": "Wall Street era un muro", "clave": "muro",
     "pregunta": "¿Sabías lo del muro, sí o no?",
     "partes": [
-        ("Wall Street se llama así por un muro.", imagen("muro", "Wall Street era un muro", "muro")),
-        ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
-        ("tres curiosidades de la bolsa.", dato("3", "Curiosidades", "velas")),
+        ("En Wall Street había un muro. De verdad.", imagen("valla", "En Wall Street había un muro", "muro")),
         # baruch.cuny.edu/nycdata/infrastructure/wall_street.html
-        ("Una. En 1653,", imagen("muro", cifra="1653")),
-        ("los holandeses levantaron una empalizada al norte de su colonia, la actual Nueva York.", imagen("muro")),
-        ("Los ingleses la derribaron en 1699, pero la calle se quedó con el nombre: la calle del muro.", imagen("calle")),
+        ("Donde hoy está la calle más famosa de la bolsa,", imagen("calle")),
+        ("en 1653 había una empalizada de madera.", imagen("muro", cifra="1653")),
+        ("La levantaron los holandeses al norte de su colonia, la actual Nueva York.", imagen("muro")),
+        ("Los ingleses la derribaron en 1699, pero la calle se quedó con el nombre: la calle del muro.", imagen("valla")),
         # guinnessworldrecords.com/world-records/oldest-stock-exchange
-        ("Dos. La bolsa más antigua del mundo es la de Ámsterdam.", imagen("amsterdam")),
+        ("Otra más: la bolsa más antigua del mundo es la de Ámsterdam.", imagen("amsterdam")),
         ("Nació en 1602,", imagen("amsterdam", cifra="1602")),
         ("para negociar acciones de la Compañía de las Indias Orientales.", imagen("barco")),
         # cityam.com (nacimiento del Dow), npr.org 19-jun-2018 (salida de GE)
-        ("Y tres. El Dow Jones empezó en 1896", dato("1896", "Primer Dow Jones", "velas")),
+        ("Y la última: el Dow Jones empezó en 1896", dato("1896", "Primer Dow Jones", "velas")),
         ("con solo 12 empresas.", imagen("doce", cifra="12")),
         ("La última de aquellas que quedaba, General Electric, salió en 2018.", imagen("bombilla")),
     ],
@@ -76,7 +73,7 @@ ANO_NUEVO = {
                    "curiosidades: el muro de Nueva York, la bolsa más antigua del mundo y las 12 empresas con las que "
                    "empezó el Dow Jones.\n\n",
     "historias": [
-        ("Wall Street era un muro", "En 1653, los holandeses levantaron una empalizada al norte de su colonia. La derribaron en 1699, pero quedó el nombre.", "muro"),
+        ("Wall Street era un muro", "En 1653, los holandeses levantaron una empalizada al norte de su colonia. La derribaron en 1699, pero quedó el nombre.", "valla"),
         ("La bolsa más antigua", "Es la de Ámsterdam. Nació en 1602 para negociar acciones de la Compañía de las Indias Orientales.", "amsterdam"),
         ("El Dow empezó con 12", "En 1896 lo formaban 12 empresas. La última que quedaba, General Electric, salió en 2018.", "doce"),
     ],
@@ -87,8 +84,6 @@ VIERNES_SANTO = {
     "pregunta": "¿Tú venderías o aguantarías?",
     "partes": [
         ("El Dow Jones llegó a caer un 22,6% en un solo día.", {"tipo": "portada", "fondo": "eeuu"}),
-        ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
-        ("tres curiosidades de la bolsa.", dato("3", "Curiosidades", "velas")),
         # federalreservehistory.org/essays/stock-market-crash-of-1987
         ("Una. Fue el 19 de octubre de 1987, el lunes negro,", dato("1987", "19 de octubre", "eeuu")),
         ("y sigue siendo su mayor caída diaria en porcentaje.", dato("-22,6%", "En un día", "eeuu")),
@@ -117,9 +112,9 @@ def video_de(hoy: date):
     if hoy.weekday() in (6, 0):
         n = (hoy - INICIO_TERMINOS).days // 7 * 2 + (hoy.weekday() == 0)   # dos por semana
         t = TERMINOS[n % len(TERMINOS)]
-        v = {**t, "etiqueta": "APRENDE BOLSA", "descripcion": f"{t['titulo']}\n\n{t['resumen']}", "hashtags": ETIQUETAS_TERMINO}
+        v = {**t, "etiqueta": "¿LO SABÍAS?", "descripcion": f"{t['titulo']}\n\n{t['resumen']}", "hashtags": ETIQUETAS_TERMINO}
     else:
-        v = {"etiqueta": "CURIOSIDADES", "hashtags": ETIQUETAS,
+        v = {"etiqueta": "¿LO SABÍAS?", "hashtags": ETIQUETAS,
              **{12: NAVIDAD, 1: ANO_NUEVO}.get(ultima_sesion(hoy).month, VIERNES_SANTO)}
     v["descripcion"] = v["descripcion"].rstrip() + f"\n\n{v['pregunta']}{PIE}{v['hashtags']}"
     return {**v, "partes": v["partes"] + cierre(v["pregunta"])}
