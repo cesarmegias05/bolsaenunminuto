@@ -54,12 +54,12 @@ ANO_NUEVO = {
     "titulo": "Wall Street era un muro", "clave": "muro",
     "pregunta": "¿Sabías lo del muro, sí o no?",
     "partes": [
-        ("Wall Street se llama así por un muro.", imagen("muro", "Wall Street era un muro", "muro")),
+        ("En Wall Street había un muro. De verdad.", imagen("valla", "En Wall Street había un muro", "muro")),
         # baruch.cuny.edu/nycdata/infrastructure/wall_street.html
         ("Donde hoy está la calle más famosa de la bolsa,", imagen("calle")),
         ("en 1653 había una empalizada de madera.", imagen("muro", cifra="1653")),
         ("La levantaron los holandeses al norte de su colonia, la actual Nueva York.", imagen("muro")),
-        ("Los ingleses la derribaron en 1699, pero la calle se quedó con el nombre: la calle del muro.", imagen("calle")),
+        ("Los ingleses la derribaron en 1699, pero la calle se quedó con el nombre: la calle del muro.", imagen("valla")),
         # guinnessworldrecords.com/world-records/oldest-stock-exchange
         ("Dos. La bolsa más antigua del mundo es la de Ámsterdam.", imagen("amsterdam")),
         ("Nació en 1602,", imagen("amsterdam", cifra="1602")),
@@ -73,7 +73,7 @@ ANO_NUEVO = {
                    "curiosidades: el muro de Nueva York, la bolsa más antigua del mundo y las 12 empresas con las que "
                    "empezó el Dow Jones.\n\n",
     "historias": [
-        ("Wall Street era un muro", "En 1653, los holandeses levantaron una empalizada al norte de su colonia. La derribaron en 1699, pero quedó el nombre.", "muro"),
+        ("Wall Street era un muro", "En 1653, los holandeses levantaron una empalizada al norte de su colonia. La derribaron en 1699, pero quedó el nombre.", "valla"),
         ("La bolsa más antigua", "Es la de Ámsterdam. Nació en 1602 para negociar acciones de la Compañía de las Indias Orientales.", "amsterdam"),
         ("El Dow empezó con 12", "En 1896 lo formaban 12 empresas. La última que quedaba, General Electric, salió en 2018.", "doce"),
     ],
