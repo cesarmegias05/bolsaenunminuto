@@ -38,6 +38,9 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 .e-curva .pct{font-size:170px}.e-lista .fila span{white-space:nowrap}.e-lista .total{background:var(--oro);color:#0b1630;border-color:var(--oro)}
 #burbuja{position:absolute;left:0;right:0;top:1490px;text-align:center;display:none}#burbuja div{display:inline-block;position:relative;background:var(--oro);color:#0b1630;font-weight:900;font-size:54px;line-height:1.05;padding:24px 40px 26px;border-radius:34px;box-shadow:0 18px 50px #000a;white-space:nowrap}
 #burbuja small{display:block;font-size:30px;font-weight:700;margin-top:8px}#burbuja div:after{content:"";position:absolute;left:70px;bottom:-26px;border:26px solid transparent;border-top-color:var(--oro);border-bottom:0;border-left:0}
+/* con el torito */
+.pj{left:115px;width:850px}.pj .cifra{font-size:290px;white-space:nowrap}.pj .pie{font-size:72px}.pj .nom{font-size:76px}.pj .signo{font-size:440px}
+.pj-profesor .cifra,.pj-profesor .tit{color:#fff7e0;text-shadow:0 0 22px #fff6,0 6px 14px #0006}.pj.e-fin p{display:none}.pj.e-fin .cta{margin-top:40px}
 /* historias */
 .h .tit{font-size:118px;margin-bottom:40px}.txt{font-size:54px;line-height:1.32;font-weight:600;text-shadow:0 2px 16px #000d}
 .tabla .fila{background:#0e1d45f0;height:84px;font-size:43px;margin-bottom:9px;border-radius:24px;padding:0 36px}
@@ -47,6 +50,7 @@ svg{display:block;overflow:visible}.ses{font-size:30px;color:var(--gris);font-we
 <div class="capa" id="barra"><i></i></div><div class="capa" id="marca"><b>BOLSA EN 1 MINUTO</b><span></span></div>
 <div id="esc"></div><div id="sub"></div><div id="burbuja"><div><span></span><small>Contesta en comentarios</small></div></div><div class="capa" id="aviso">@bolsaenunminuto · Contenido informativo, no es asesoramiento financiero</div>
 <script>
+const PJ=['profesor','presentador'];   // fondos con el torito: el texto va dentro de la pizarra o la pantalla
 const $=q=>document.querySelector(q),lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const sale=x=>1-Math.pow(1-lim(x),4),rebote=x=>{x=lim(x);return x===1?1:1-Math.pow(2,-9*x)*Math.cos(x*8.5)};
 const num=(v,d=2)=>v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
@@ -80,18 +84,18 @@ fin:e=>`<div class="tit">${titular(e.titulo||'¿Tú qué opinas?',e.clave||'opin
   h_noticia:e=>`<div class="tit">${titular(e.titular,'')}</div><div class="txt">${x(e.texto)}</div>${e.m?`<div style="height:56px"></div>${panel(e.m,190)}`:''}`};
 function encoge(n,ancho,min=40){let s=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>ancho&&s>min)n.style.fontSize=(s-=3)+'px'}
 window.preparar=async d=>{D=d;await document.fonts.load('900 40px Archivo');$('#marca span').textContent=d.fecha;
-  nodos=d.escenas.map(e=>{const n=document.createElement('div');n.className='esc e-'+e.tipo+(e.tipo[1]==='_'?' h':'');n.innerHTML=HTML[e.tipo](e);$('#esc').append(n);
-    n.querySelectorAll('.tit,.pct,.nom,.cifra').forEach(q=>encoge(q,q.closest('.panel')?808:920));
-    const zona=e.tipo[1]==='_'?[320,1585]:e.tipo==='gancho'?[210,680]:e.fondo==='calle'&&['golpe','cifra'].includes(e.tipo)?[720,1230]:[340,1180],tt=n.querySelector('.tit');
+  nodos=d.escenas.map(e=>{const n=document.createElement('div');n.className='esc '+(PJ.includes(e.fondo)?'pj pj-'+e.fondo+' ':'')+'e-'+e.tipo+(e.tipo[1]==='_'?' h':'');n.innerHTML=HTML[e.tipo](e);$('#esc').append(n);
+    n.querySelectorAll('.tit,.pct,.nom,.cifra').forEach(q=>encoge(q,q.closest('.panel')?808:PJ.includes(e.fondo)?850:920));
+    const zona=e.tipo[1]==='_'?[320,1585]:PJ.includes(e.fondo)?[290,730]:e.tipo==='gancho'?[210,680]:e.fondo==='calle'&&['golpe','cifra'].includes(e.tipo)?[720,1230]:[340,1180],tt=n.querySelector('.tit');
     for(let z=118;e.tipo[1]==='_'&&n.offsetHeight>zona[1]-zona[0]&&z>76;)tt.style.fontSize=(z-=4)+'px';if(e.tipo==='gancho')for(let z=parseFloat(getComputedStyle(tt).fontSize);n.offsetHeight>zona[1]-zona[0]&&z>90;)tt.style.fontSize=(z-=4)+'px';const alto=n.offsetHeight;
-    let s=1;if(alto>zona[1]-zona[0])s=(zona[1]-zona[0])/alto;n._s=s;n._y=e.tipo==='fin'?640:e.tipo[1]==='_'&&e.m?350:zona[0]+(zona[1]-zona[0]-alto*s)*(['imagen','gancho'].includes(e.tipo)?0:e.tipo==='portada'?.45:.5);
-    n.style.top=n._y+'px';n.style.transformOrigin=e.tipo==='fin'?'center top':'left top';n.style.display='none';return n});
+    let s=1;if(alto>zona[1]-zona[0])s=(zona[1]-zona[0])/alto;n._s=s;n._y=e.tipo==='fin'&&!PJ.includes(e.fondo)?640:e.tipo[1]==='_'&&e.m?350:zona[0]+(zona[1]-zona[0]-alto*s)*(['imagen','gancho'].includes(e.tipo)?0:e.tipo==='portada'?.45:.5);
+    n.style.top=n._y+'px';n.style.transformOrigin=e.tipo==='fin'||PJ.includes(e.fondo)?'center top':'left top';n.style.display='none';return n});
   await Promise.all([...document.images].map(i=>i.decode()));
   if(!d.dur)$('#barra').style.display='none'};
 const imgs={};
 async function fondo(ruta,clase,op,esc){let i=imgs[clase];if(!i){i=imgs[clase]=new Image;i.className='capa fondo';$('#f').append(i)}
-  i.style.opacity=op;i.style.transform=`scale(${esc})`;if(op>0&&i._r!==ruta){i._r=ruta;i.src=ruta;await i.decode()}}
-const ruta=(f,t)=>`${D.fondos}/${f}/${String(Math.floor(t*30+1e-6)%D.nfondo+1).padStart(4,'0')}.jpg`;
+  i.style.opacity=op;i.style.transform=`scale(${PJ.some(p=>ruta.includes(`/${p}/`))?1:esc})`;if(op>0&&i._r!==ruta){i._r=ruta;i.src=ruta;await i.decode()}}
+const ruta=(f,t)=>`${D.fondos}/${f}/${String(Math.floor(t*30+1e-6)%(PJ.includes(f)?1e4:D.nfondo)+1).padStart(4,'0')}.jpg`;
 window.cuadro=async t=>{
   let k=D.escenas.findIndex(e=>t<e.fin);if(k<0)k=D.escenas.length-1;const e=D.escenas[k],u=t-e.ini,dur=e.fin-e.ini;
   // fondo: zoom lento y fundido cuando cambia
@@ -101,7 +105,7 @@ window.cuadro=async t=>{
   // tono verde/rojo según el mercado
   const p=['mercado','portada','golpe'].includes(e.tipo)?e.m?.variacion_pct:e.tipo==='tablero'?e.ms.reduce((a,m)=>a+m.variacion_pct,0):null,tn=$('#tono');
   tn.style.opacity=p==null?0:.5*lim(u/.4);if(p!=null)tn.style.background=`radial-gradient(900px 700px at 50% 108%,${p>=0?'#12b765':'#e0283c'},transparent)`;
-  $('#f').style.filter=`brightness(${['portada','fin','cifra','golpe'].includes(e.tipo)?.62:e.tipo[1]==='_'?.6:['curva','lista'].includes(e.tipo)?.72:1.15}) saturate(1.1)`;
+  $('#velo').style.opacity=PJ.includes(e.fondo)?0:1;$('#f').style.filter=PJ.includes(e.fondo)?'none':`brightness(${['portada','fin','cifra','golpe'].includes(e.tipo)?.62:e.tipo[1]==='_'?.6:['curva','lista'].includes(e.tipo)?.72:1.15}) saturate(1.1)`;
   // en el gancho solo se ve la pregunta, y el fondo se acerca más deprisa
   const enGancho=e.tipo==='gancho';for(const q of['#marca','#barra'])$(q).style.opacity=enGancho?0:1;
   if(enGancho)imgs.a.style.transform=`scale(${1.05+.16*t+.22*(1-sale(t/.45))})`;
@@ -124,13 +128,13 @@ window.cuadro=async t=>{
       n.querySelector('.halo').setAttribute('r',30+9*Math.sin(t*6))}
     if(s.tipo==='fin'){const c=n.querySelector('.cta');c.style.transform=`scale(${1+.03*Math.sin(t*7)})`}});
   // pregunta para comentar, desde el segundo 4,5: hacia el 8 ya se ha ido casi toda la gente
-  const bu=$('#burbuja'),qb=t-4.5,verB=D.pregunta&&D.dur>20&&qb>=0&&qb<5.5&&!enGancho&&e.tipo!=='fin';bu.style.display=verB?'block':'none';$('#aviso').style.opacity=verB?0:1;
+  const bu=$('#burbuja'),qb=t-4.5,verB=D.pregunta&&D.dur>20&&qb>=0&&qb<5.5&&!enGancho&&e.tipo!=='fin';bu.style.display=verB?'block':'none';bu.style.top=PJ.includes(e.fondo)?'1530px':'';$('#aviso').style.opacity=verB?0:1;
   if(verB){const c=bu.firstChild,s=c.querySelector('span');if(!s.textContent){s.textContent=D.pregunta;for(let z=54;c.offsetWidth>940&&z>30;)c.style.fontSize=(z-=2)+'px'}
     c.style.opacity=lim(qb/.12)*(1-lim((qb-5.3)/.2));c.style.transform=`scale(${.4+.6*rebote(qb/.6)+.025*Math.sin(qb*6)*lim(qb-.6)})`}
   // subtítulos: cada palabra salta cuando se dice y la que suena va en amarillo
   const g=e.tipo==='fin'||enGancho||e.tipo==='imagen'&&e.titulo?null:(D.grupos||[]).find(g=>t>=g.ini&&t<g.fin),sub=$('#sub');
   if(g!==grupoActual){grupoActual=g;sub.innerHTML=g?g.palabras.map(w=>`<span>${x(w.t)}</span>`).join(' '):'';
-    if(g){sub.style.fontSize=(g.libre?132:102)+'px';sub.style.top=(g.libre?900:1365)+'px';let s=g.libre?132:102;while([...sub.children].some(c=>c.offsetWidth>930)&&s>50)sub.style.fontSize=(s-=4)+'px'}}
+    if(g){sub.style.fontSize=(g.libre?132:102)+'px';sub.style.top=(PJ.includes(e.fondo)?1400:g.libre?900:1365)+'px';let s=g.libre?132:102;while([...sub.children].some(c=>c.offsetWidth>930)&&s>50)sub.style.fontSize=(s-=4)+'px'}}
   if(g)g.palabras.forEach((w,i)=>{const n=sub.children[i],q=t-w.ini,act=q>=0&&t<(g.palabras[i+1]?.ini??g.fin),r=rebote((q+.05)/.42);
     n.style.opacity=lim((q+.05)/.07);n.style.color=act?'var(--oro)':w.c?`var(--${w.c})`:'';n.style.transform=`translateY(${(1-r)*34}px) scale(${.6+.4*r+(act?.06*lim(q/.1):0)})`})};
 </script>
