@@ -117,7 +117,7 @@ TERMINOS = [
         "titulo": "El truco del IBEX", "clave": "truco", "fondo": "cabra",
         "pregunta": "¿Tú qué miras, el IBEX o Wall Street?",
         "partes": [
-            ("El IBEX puede subir aunque la mayoría de sus empresas baje.", imagen("cabra", "El IBEX sube y la mayoría baja", "baja")),
+            ("El IBEX puede subir aunque la mayoría de sus empresas baje.", imagen("cabra", "El truco del IBEX", "truco")),
             ("Imagina una grande que sube, y dos pequeñas que bajan. Como la grande pesa más, el grupo sube.", lista(("Grande", "▲ Sube"), ("Pequeña", "▼ Baja"), ("Pequeña", "▼ Baja"), ("= El grupo", "Sube"), fondo="cabra")),
             ("El IBEX 35 es un índice: un grupo de 35 grandes empresas de la bolsa española.", dato("35", "Empresas", "alcala")),
             ("En lugar de mirar una por una, miras cómo va el grupo.", curva(SUBE, "+1%", "El grupo entero")),
@@ -168,7 +168,7 @@ TERMINOS = [
         "pregunta": "¿Te atreverías, sí o no?",
         "partes": [
             # corpgov.law.harvard.edu/2021/09/15 (Volkswagen short squeeze)
-            ("En 2008, Volkswagen fue por un momento la empresa más valiosa del mundo.", imagen("coche", "Volkswagen, la más valiosa del mundo", "Volkswagen")),
+            ("En 2008, Volkswagen fue por un momento la empresa más valiosa del mundo.", imagen("coche", "Apostaron contra Volkswagen", "Volkswagen")),
             ("¿Vendía más coches? No. Muchos habían apostado a que bajaría, y les salió mal.", imagen("oso")),
             ("Eso es ponerse corto,", dato("Corto", "Apostar a la baja")),
             ("y funciona al revés: primero vendes y después compras.", lista(("1. Vendes", ""), ("2. Compras", ""))),
@@ -186,7 +186,7 @@ TERMINOS = [
         "pregunta": "¿Cuál vale más, Apple o Nvidia?",
         "partes": [
             # ebc.com/forex/most-expensive-stock-brka-2026 (743.510 dólares en junio de 2026)
-            ("Una sola acción de esta empresa cuesta más que muchas casas.", imagen("balanza", "Una acción más cara que una casa", "casa")),
+            ("Una sola acción de esta empresa cuesta más que muchas casas.", imagen("balanza", "Cuesta más que una casa", "casa")),
             ("Es Berkshire Hathaway, la de Warren Buffett: unos 700.000 dólares.", dato("700.000 $", "Una sola acción", "calle")),
             ("Pero no es la empresa que más vale del mundo. Para saberlo, multiplicas", libre("balanza")),
             ("el precio de la acción por el número de acciones.", lista(("Precio", ""), ("x Acciones", ""), ("= Valor en bolsa", ""), fondo="balanza")),
@@ -218,7 +218,7 @@ TERMINOS = [
         "pregunta": "¿Conocías el split, sí o no?",
         "partes": [
             # uk.finance.yahoo.com: 1.208,88 dólares el viernes 7-jun-2024; abre a 120,38 el lunes 10
-            ("Un lunes, las acciones de Nvidia aparecieron costando 10 veces menos.", imagen("chip", "Nvidia, 10 veces más barata en un día", "Nvidia")),
+            ("Un lunes, las acciones de Nvidia aparecieron costando 10 veces menos.", imagen("chip", "Nvidia, 10 veces más barata", "Nvidia")),
             ("Pasaron de unos 1.200 dólares a unos 120. Y nadie perdió dinero.", lista(("Viernes", "1.200 $"), ("Lunes", "120 $"), fondo="calle")),
             ("Fue un split, que significa dividir.", dato("SPLIT", "Dividir", "chip")),
             ("La empresa parte cada acción en varias más pequeñas.", libre("chip")),
