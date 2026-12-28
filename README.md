@@ -13,6 +13,7 @@ Cada mañana (en la nube, con GitHub Actions):
 - Arranque: el campo `gancho` del guion es una pregunta de 2 segundos que ocupa la pantalla desde el primer fotograma; la frase siguiente la contesta con un mercado y su cifra. La portada del perfil (`portada.jpg`) va aparte.
 - `plantilla/plantilla.html`: todo el diseño y las animaciones (reel, portada e historias). `render.py` la dibuja con Chrome.
 - `fondos/*.mp4`: fondos 3D en bucle. Se crean con `fondos/generar/` (solo si se quieren cambiar).
+- `personaje.py` y `personaje/personaje.html`: el toro que explica los vídeos de términos (profesor) y, sin estrenar, el de los reels de bolsa (presentador). Se dibuja en cada vídeo con la boca siguiendo la voz; `TORO` elige entre el fuerte y el torito.
 - Pruebas: `python reel.py --prueba` (sin voz) y `--misma-voz` (rehace la imagen con la voz ya grabada).
 - **Probar en la nube sin publicar**: Actions → "Probar reel (sin publicar)".
 
