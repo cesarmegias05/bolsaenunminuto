@@ -6,7 +6,8 @@ const args=process.argv.slice(2),foto=args.includes('--foto'),lista=args.filter(
 const todas=['velas','eeuu','europa','asia','oro','petroleo','bitcoin','divisas',
   'toro','oso','muro','calle','amsterdam','barco','doce','bombilla',
   'ajedrez','cabra','reloj','coche','ratonera','chip','balanza',
-  'torre','brandeburgo','alcala','fuji','valla'];   // desde 'toro', para curiosidades.py y terminos.py
+  'torre','brandeburgo','alcala','fuji','valla',
+  'trofeo','cesta','maletin','hucha','pizza','termometro','montana','cohete'];   // desde 'toro', para curiosidades.py y terminos.py
 const mime={'.js':'text/javascript','.html':'text/html','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const s=http.createServer((q,r)=>{const u=q.url.split('?')[0];
   const f=u.startsWith('/three/')?path.join(M,u):u.startsWith('/tex/')?path.join(M,'three-globe/example/img',u.slice(5)):u==='/archivo.woff2'?path.join(__dirname,'../../plantilla/archivo.woff2'):path.join(__dirname,u);

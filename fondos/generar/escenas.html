@@ -530,7 +530,93 @@ function valla(){
   return t=>{p(t);for(const[l,f,s]of an){const k=1+.14*seno(9*t,s*.2)+.1*seno(14*t,s*.3);l.intensity=24*k;f.forEach((q,i)=>{q.scale.set(1,1.6*k,1);q.position.x=s*2.55+.02*i*seno(11*t,s*.1)})}le.rotation.z=.012*seno(2*t);g.rotation.y=.12*seno(t);cam.position.set(1.0*seno(t),2.7+.2*seno(t,.25),15.5);cam.lookAt(0,2.35,0)}}
 
 const B=0xff9d1c,OR=0xffc044,PL=0xc9d4e6;
-const ESCENAS={velas,oro,petroleo,toro,oso,muro,calle,amsterdam,barco,doce,bombilla,ajedrez,cabra,reloj,coche,ratonera,chip,balanza,torre,brandeburgo,alcala,fuji,valla,
+// ---------- más imágenes para alternar con el toro que explica (terminos.py) ----------
+const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+// Copa de campeón sobre un podio
+function trofeo(){
+  esc.fog=new T.Fog(NOCHE,17,42);suelo();const o=doradoM(),g=new T.Group();esc.add(g);
+  pieza(tubo(2.6,2.75,.5,80),std(0x17265a,.35,.3),0,.25,0,g);pieza(new T.TorusGeometry(2.6,.05,12,90),o,0,.5,0,g).rotation.x=Math.PI/2;pieza(tubo(1.05,1.2,.75,60),std(0x15100c,.25,.2),0,.88,0,g);
+  pieza(new RoundedBoxGeometry(1.1,.42,.08,3,.03),o,0,.88,1.12,g);
+  vuelta([[0,1.25],[.85,1.25],[.88,1.4],[.5,1.55],[.22,1.85],[.18,2.2],[.32,2.35],[.2,2.5],[.45,2.72],[1.05,3.15],[1.42,3.9],[1.55,4.9],[1.66,5.05],[1.52,5.05],[1.38,3.95],[1.0,3.3],[0,2.95]],o,0,0,0,g,90);
+  for(const s of[1,-1])pieza(new T.TubeGeometry(curva3([[s*1.5,4.7,0],[s*2.1,4.75,0],[s*2.45,4.3,0],[s*2.2,3.6,0],[s*1.55,3.2,0],[s*1.08,3.25,0]]),70,.11,14),o,0,0,0,g);
+  const e=new T.Shape();for(let i=0;i<10;i++){const R=i%2?.26:.62,a=Math.PI/2+i*TAU/10;e[i?'lineTo':'moveTo'](R*Math.cos(a),R*Math.sin(a))}e.closePath();const es=new T.ExtrudeGeometry(e,{depth:.1,bevelEnabled:true,bevelSize:.03,bevelThickness:.03});pieza(es,std(0xfff0c0,.3,.5),0,4.15,1.36,g).rotation.x=.16;
+  const co=[0xffc22e,0x23c46b,0xff4d5e,0x4f8dff,0xffffff].map(c=>std(c,.5,0,{side:T.DoubleSide})),cs=[];for(let i=0;i<90;i++){const m=pieza(new T.PlaneGeometry(.16,.26),co[i%5],0,0,0);m.castShadow=false;cs.push([m,(azar()-.5)*9,azar(),(azar()-.5)*6-1,azar()])}
+  luz(0xffe8c4,230,-6,11,12,true);luz(0x4f8dff,420,8,8,-8);luz(0xff9a4d,220,-8,5,-6);halo(0xffb040,0,4,-2,10,.3);
+  return t=>{for(const[m,x,f,z,k]of cs){m.position.set(x+.3*seno(2*t,k),10-11*((t+f)%1),z);m.rotation.set(TAU*(2*t+k),TAU*(t+f),k*6)}g.rotation.y=.35*seno(t);cam.position.set(0,4.1,18.5);cam.lookAt(0,3.3,0)}}
+// Cesta de la compra con un poco de cada empresa
+function cesta(){
+  esc.fog=new T.Fog(NOCHE,17,42);suelo();const g=new T.Group();esc.add(g);const ro=std(0xd01f2c,.35),cr=std(0xc9d2e2,.3,.8);
+  for(let i=0;i<5;i++){const y=.35+i*.52,k=1+i*.055;for(const z of[1,-1])pieza(new RoundedBoxGeometry(4.3*k,.17,.12,2,.05),ro,0,y,z*1.45*k,g);for(const x of[1,-1])pieza(new RoundedBoxGeometry(.12,.17,2.9*k,2,.05),ro,x*2.15*k,y,0,g)}
+  const L=[];for(let i=0;i<=9;i++)for(const z of[1,-1]){const x=-2.15+i*4.3/9;L.push([[x,.3,z*1.45],[x*1.22,2.5,z*1.45*1.22],.05])}for(let i=1;i<6;i++)for(const x of[1,-1]){const z=-1.45+i*2.9/6;L.push([[x*2.15,.3,z],[x*2.15*1.22,2.5,z*1.22],.05])}barras(L,ro,g);pieza(caja(4.3,.12,2.9),ro,0,.28,0,g);
+  const asa=pieza(new T.TubeGeometry(curva3([[-2.55,2.4,0],[-2.6,3.8,0],[-2.1,5.5,0],[0,6.2,0],[2.1,5.5,0],[2.6,3.8,0],[2.55,2.4,0]]),90,.1,14),cr,0,0,0,g);pieza(new T.CapsuleGeometry(.2,1.5,8,20),std(0x14161f,.5),0,6.2,0,g).rotation.z=Math.PI/2;
+  const di=[['🚗','#2f6fe0'],['📱','#f2b01e'],['💊','#1fa35c'],['🍔','#7a3fd0'],['✈️','#e2552b'],['⚡','#1c2f78'],['👟','#17a2b0'],['🎮','#d8306f'],['🏦','#2f6fe0']],cu=di.map(([e,f],i)=>{
+    const m=new T.MeshStandardMaterial({map:lienzo(256,256,(x,w,h)=>{x.fillStyle=f;x.fillRect(0,0,w,h);x.font='185px "Noto Color Emoji"';x.textAlign='center';x.textBaseline='middle';x.fillText(e,w/2,h/2+10)}),roughness:.55,envMapIntensity:.4,color:0x9c9c9c});
+    const[a,b,c]=[[-1.5,2.75,.85],[0,2.8,.95],[1.5,2.75,.85],[-1.5,3.0,-.75],[0,3.1,-.8],[1.5,3.0,-.75],[-.8,4.1,.15],[.75,4.15,.1],[0,1.2,.2]][i];const q=pieza(new RoundedBoxGeometry(1.3,1.3,1.3,3,.12),m,a,b,c,g);q.rotation.set(.12*Math.sin(i*3),.35*Math.sin(i*5+1),.14*Math.sin(i*7));return[q,b,i/9]});
+  luz(0xffe8c4,240,-6,11,12,true);luz(0x4f8dff,420,8,8,-8);luz(0xff9a4d,200,-8,5,-6);halo(0xffb040,0,3,-3,11,.2);const p=polvo(120,16,0xffd98a,.05);
+  return t=>{p(t);for(const[q,y,f]of cu)q.position.y=y+.06*seno(2*t,f);g.rotation.y=.45*seno(t);cam.position.set(0,5.4,18.5);cam.lookAt(0,3.1,0)}}
+// Maletín abierto lleno de billetes
+function maletin(){
+  esc.fog=new T.Fog(NOCHE,17,42);suelo();const g=new T.Group();esc.add(g);const cu=std(0x1d1511,.45,.1),fo=std(0x5a1420,.8),o=doradoM();
+  const bt=lienzo(512,240,(x,w,h)=>{x.fillStyle='#4f9a63';x.fillRect(0,0,w,h);x.strokeStyle='#d6f0cf';x.lineWidth=8;x.strokeRect(14,14,w-28,h-28);x.fillStyle='#d6f0cf';x.beginPath();x.arc(w/2,h/2,72,0,TAU);x.fill();x.fillStyle='#2b6b3e';x.font='900 110px Archivo';x.textAlign='center';x.textBaseline='middle';x.fillText('100',w/2,h/2+6,125);x.font='900 50px Archivo';x.fillStyle='#d6f0cf';for(const a of[62,w-62])for(const b of[50,h-46])x.fillText('€',a,b)});
+  const bi=[std(0x8fa388,.8),std(0x8fa388,.8),new T.MeshStandardMaterial({map:bt,roughness:.7,envMapIntensity:.4,color:0xd0d0d0}),std(0x3c7a4c,.8),std(0x8fa388,.8),std(0x8fa388,.8)],fa=std(0xb98a24,.5);
+  const fajo=(x,y,z,p)=>{const q=new T.Group();q.position.set(x,y,z);p.add(q);pieza(caja(1.5,.32,.72),bi,0,0,0,q);pieza(caja(.3,.335,.735),fa,0,0,0,q).castShadow=false;return q};
+  pieza(new RoundedBoxGeometry(5.4,1.0,3.3,5,.16),cu,0,.6,0,g);pieza(caja(5.05,.1,2.95),fo,0,1.08,0,g);for(let f=0;f<2;f++)for(let i=0;i<3;i++)for(let j=0;j<3;j++)fajo(-1.63+i*1.63,1.22+f*.33,-.92+j*.92,g).rotation.y=.05*Math.sin(i*5+j*3+f);
+  const ta=new T.Group();ta.position.set(0,1.1,-1.65);g.add(ta);pieza(new RoundedBoxGeometry(5.4,3.3,.55,5,.16),cu,0,1.65,-.2,ta);pieza(caja(5.0,2.9,.06),fo,0,1.65,.09,ta);ta.rotation.x=-.28;
+  for(const x of[-1.5,1.5])pieza(new RoundedBoxGeometry(.5,.3,.1,3,.03),o,x,.85,1.67,g);pieza(new T.TubeGeometry(curva3([[-.7,.55,1.65],[-.65,.55,2.05],[0,.55,2.15],[.65,.55,2.05],[.7,.55,1.65]]),40,.1,12),cu,0,0,0,g);
+  const vu=[];for(let i=0;i<7;i++){const q=pieza(new T.PlaneGeometry(1.3,.61),new T.MeshStandardMaterial({map:bt,roughness:.7,side:T.DoubleSide,color:0xd0d0d0}),0,0,0,g);vu.push([q,(azar()-.5)*4.4,azar(),azar()])}
+  luz(0xffe8c4,250,-5,12,11,true);luz(0x4f8dff,420,8,8,-8);luz(0xff9a4d,200,-8,5,-6);const h=halo(0x7dff9a,0,3,-.5,8,.2);
+  return t=>{h.material.opacity=.18+.06*seno(2*t);for(const[q,x,f,k]of vu){const u=(t+f)%1;q.position.set(x+.4*seno(2*t,k),1.4+5.2*u,.3+.5*seno(t,k));q.rotation.set(-1.0+.6*seno(2*t,k),.5*seno(t,f),TAU*k+.5*seno(t,k));q.scale.setScalar(Math.min(1,u*6,(1-u)*6))}g.rotation.y=-.35+.22*seno(t);cam.position.set(0,7.6,17.5);cam.lookAt(0,2.7,0)}}
+// Hucha de cerdito a la que le cae una moneda
+function hucha(){
+  esc.fog=new T.Fog(NOCHE,17,42);suelo();const g=new T.Group();esc.add(g);g.position.x=-.35;const ro=new T.MeshPhysicalMaterial({color:0xd85a7a,roughness:.28,clearcoat:.8,envMapIntensity:.5}),os=std(0x8a2f48,.5);
+  const f=(x,y,z)=>{const q=Math.abs(z);let d=elip(x,y,z,0,2.1,0,2.05,1.6,1.5);d=une(d,elip(x,y,z,1.55,2.35,0,.95,.95,.95),.3);d=une(d,cono(x,y,z,[2.2,2.15,0,.5],[2.72,2.1,0,.46]),.15);
+    for(const a of[-1.0,1.05])d=une(d,cono(q===z?x:x,y,q,[a,1.1,.72,.4],[a,.32,.78,.34]),.2);d=une(d,cono(x,y,q,[1.35,3.1,.55,.26],[1.6,3.62,.78,.06]),.12);return Math.max(d,-Math.max(Math.abs(x+.15)-.62,Math.abs(z)-.09,3.1-y))};
+  pieza(esculpir(f,[-2.4,-.15,-1.8],[3.4,4.0,1.8],.06),ro,0,0,0,g);for(const s of[1,-1]){pieza(new T.SphereGeometry(.13,24,18),std(0x14080c,.15),2.22,2.72,s*.62,g);pieza(new T.SphereGeometry(.09,20,16),os,3.17,2.12,s*.17,g).scale.x=.35}
+  pieza(new T.TubeGeometry(curva3([[-1.95,2.4,0],[-2.3,2.7,.1],[-2.35,3.0,-.1],[-2.1,2.95,-.2],[-2.15,2.65,.1],[-2.5,2.75,.15]]),60,.08,10),ro,0,0,0,g);
+  const m=moneda('€',OR2,.72);g.add(m);for(let i=0;i<9;i++){const q=moneda('€',OR2,.5);q.position.set(-2.9+azar()*5.6,.1,1.9+azar()*1.2);q.rotation.x=-Math.PI/2;q.rotation.z=azar()*6;g.add(q)}
+  luz(0xffe8d4,230,-5,11,12,true);luz(0x4f8dff,420,8,8,-8);luz(0xff8a5d,220,-8,5,-6);halo(0xff9ab0,0,3,-3,10,.2);const p=polvo(120,16,0xffd98a,.05);
+  return t=>{p(t);const u=(2*t)%1,c=Math.min(1,u/.62);m.visible=u<.7;m.position.set(-.15,6.6-3.3*c*c,0);m.rotation.y=0;g.rotation.y=-.42+.2*seno(t);cam.position.set(0,5.2,18);cam.lookAt(.2,3.0,0)}}
+// Pizza que se separa en porciones
+function pizza(){
+  esc.fog=new T.Fog(NOCHE,17,42);suelo(-.4);const g=new T.Group();esc.add(g);g.position.y=.3;g.scale.setScalar(.84);const ma=std(0xc98a45,.75),qu=std(0xf0b33a,.55),to=std(0xb02a18,.6),pe=std(0xa82a1c,.45),al=std(0x2f8f3f,.6),ac=std(0x1c1a22,.4),K=8,tr=[];
+  pieza(tubo(4.1,4.1,.18,90),std(0x6e4520,.7),0,-.2,0,g);
+  for(let i=0;i<K;i++){const a=i*TAU/K,q=new T.Group();g.add(q);const porc=(R,h,y,m,e=.0)=>{const s=new T.Shape();s.moveTo(0,0);s.lineTo(R*Math.cos(e),R*Math.sin(e));s.absarc(0,0,R,e,TAU/K-e,false);const G=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,curveSegments:24});G.rotateX(-Math.PI/2);pieza(G,m,0,y,0,q)};
+    porc(3.3,.16,0,ma,.012);porc(3.05,.06,.2,to,.02);porc(2.95,.08,.26,qu,.025);
+    const bo=[];for(let k=0;k<=12;k++){const b=.03+(TAU/K-.06)*k/12;bo.push([3.32*Math.cos(b),.22,-3.32*Math.sin(b)])}pieza(new T.TubeGeometry(curva3(bo),30,.24,14),ma,0,0,0,q);for(const b of[bo[0],bo[12]])pieza(new T.SphereGeometry(.24,18,14),ma,...b,q);
+    for(const[R,b]of[[1.25,.5],[2.15,.28],[2.3,.74]]){const c=b*TAU/K;pieza(tubo(.36,.36,.07,30),pe,R*Math.cos(c),.4,-R*Math.sin(c),q)}for(const[R,b,m]of[[1.75,.62,al],[2.7,.5,ac],[1.7,.25,ac],[2.7,.15,al]]){const c=b*TAU/K,z=pieza(m===ac?new T.TorusGeometry(.12,.055,10,20):caja(.32,.05,.14),m,R*Math.cos(c),.41,-R*Math.sin(c),q);if(m===ac)z.rotation.x=Math.PI/2;else z.rotation.y=i+R}
+    q.rotation.y=a;tr.push([q,a+TAU/K/2,i])}
+  luz(0xffe8c4,260,-5,13,11,true);luz(0x4f8dff,360,8,8,-8);luz(0xff9a4d,240,-8,6,-6);const p=polvo(120,16,0xffd98a,.05);
+  return t=>{p(t);const s=.5-.5*Math.cos(TAU*2*t);for(const[q,a]of tr)q.position.set(.75*s*Math.cos(a),0,-.75*s*Math.sin(a));g.rotation.y=.35*seno(t);cam.position.set(0,13.5,13.5);cam.lookAt(0,1.9,0)}}
+// Termómetro que se pone al rojo (el índice del miedo)
+function termometro(){
+  esc.fog=new T.Fog(NOCHE,17,42);suelo();const g=new T.Group();esc.add(g);g.scale.setScalar(1.12);const cr=new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.07,roughness:.05,clearcoat:.4,envMapIntensity:.7,depthWrite:false}),li=new T.MeshPhysicalMaterial({color:0xa80618,emissive:0xb00418,emissiveIntensity:.35,roughness:.35,clearcoat:.4,envMapIntensity:.4});
+  const ca=lienzo(512,1200,(x,w,h)=>{x.fillStyle='#e4e8f2';x.fillRect(0,0,w,h);const G=x.createLinearGradient(0,0,0,h);G.addColorStop(0,'#e0162a');G.addColorStop(.5,'#ffb020');G.addColorStop(1,'#1fb86a');x.fillStyle=G;x.fillRect(0,0,70,h);x.fillStyle='#14203f';for(let i=0;i<=32;i++){const y=60+i*(h-120)/32;x.fillRect(w-(i%4?70:120),y,i%4?70:120,i%4?6:10)}});
+  pieza(new RoundedBoxGeometry(2.9,6.7,.35,6,.17),std(0x24386f,.4,.2),0,3.75,-.45,g);const pl=pieza(new T.PlaneGeometry(2.55,5.0),new T.MeshStandardMaterial({map:ca,roughness:.6,envMapIntensity:.3,color:0x8c8c8c}),0,4.35,-.26,g);
+  pieza(new T.CapsuleGeometry(.36,4.7,10,30),cr,0,4.3,.12,g);pieza(new T.SphereGeometry(.86,40,30),li,0,1.25,.15,g);pieza(new T.SphereGeometry(.95,40,30),cr,0,1.25,.15,g);const co=pieza(tubo(.23,.23,1,30),li,0,2,.12,g),pu=pieza(new T.SphereGeometry(.23,24,18),li,0,2,.12,g);
+  luz(0xffe8e0,190,-6,11,12,true);const ro=luz(0xff3040,500,7,6,-6);luz(0x4f8dff,360,-9,7,-6);const h=halo(0xff3040,0,4,-1.2,11,.35);const p=polvo(150,16,0xff8a8a,.06);
+  return t=>{p(t);const u=.5-.5*Math.cos(TAU*t),y=3.0+3.35*u+.05*seno(8*t)*u;co.scale.y=y-1.6;co.position.y=1.6+(y-1.6)/2;pu.position.y=y;h.material.opacity=.12+.4*u;ro.intensity=150+600*u;g.rotation.y=.3*seno(t,.25);g.rotation.z=.02*seno(8*t)*u;cam.position.set(0,5.9,20.5);cam.lookAt(0,5.0,0)}}
+// Montaña rusa: la bolsa sube y baja
+function montana(){
+  esc.fog=new T.Fog(NOCHE,20,50);suelo();luna(-5,13,-24,2.2);const pt=[];const c=curva3([[-9,1.2,-1],[-6,2,-.5],[-3.6,5.3,0],[-1.6,5.9,.2],[-.2,2.2,.6],[1.2,1.0,.9],[2.6,3.4,.6],[4.2,4.2,.2],[6,1.6,-.3],[9,1.2,-1]]),ro=std(0xe8262f,.35,.2),bl=std(0x4d5f8e,.5,.2);
+  const n=150,P=c.getSpacedPoints(n),ta=i=>c.getTangentAt(i/n),la=i=>new T.Vector3(0,1,0).cross(ta(i)).normalize();
+  for(const s of[1,-1])pieza(new T.TubeGeometry(new T.CatmullRomCurve3(P.map((p,i)=>p.clone().addScaledVector(la(i),s*.42))),500,.085,10),ro);
+  const L=[];for(let i=0;i<=n;i+=2){const l=la(i),a=P[i].clone().addScaledVector(l,.42),b=P[i].clone().addScaledVector(l,-.42);L.push([a.toArray(),b.toArray(),.045])}barras(L,bl);const S=[];for(let i=4;i<n;i+=6){const p=P[i];for(const z of[.75,-.75])S.push([[p.x,p.y-.1,p.z+z*.5],[p.x,0,p.z+z*1.3],.06]);for(let y=1;y<p.y-.5;y+=1.2)S.push([[p.x,y,p.z-1.1*(1-.45*y/p.y)],[p.x,Math.min(y+1.0,p.y),p.z+1.1*(1-.45*y/p.y)],.03])}barras(S,bl);
+  const col=[0xffc22e,0x23c46b,0x4f8dff],va=col.map((k,j)=>{const g=new T.Group();esc.add(g);const m=std(k,.3,.1);pieza(new RoundedBoxGeometry(1.0,.5,.95,4,.12),m,0,.42,0,g);pieza(new RoundedBoxGeometry(.18,.55,.9,3,.06),m,-.42,.72,0,g);for(const z of[.23,-.23]){pieza(new T.SphereGeometry(.17,20,16),std(0xe7b48c,.6),0,1.05,z,g);pieza(new T.CapsuleGeometry(.15,.2,6,14),std([0xd8262f,0xffffff,0x7a3fd0][j],.6),0,.75,z,g);for(const s of[1,-1])pieza(tubo(.04,.04,.45,8),std(0xe7b48c,.6),.05,1.12,z+s*.17,g).rotation.z=-.3}return g});
+  luz(0xffe8c4,200,-6,14,14,true);luz(0x4f8dff,520,9,10,-10);luz(0xff5d8a,320,-10,6,-8);const p=polvo(160,20,0xffd98a,.06),ej=new T.Vector3(1,0,0);
+  return t=>{p(t);const u0=(t+.42)%1;va.forEach((g,j)=>{let u=u0*1.1-.02-j*.055;g.visible=u>0&&u<1;if(!g.visible)return;const q=c.getPointAt(u);g.position.copy(q);g.quaternion.setFromUnitVectors(ej,c.getTangentAt(u))});cam.position.set(.8*seno(t),4.2,20);cam.lookAt(0,3.4,0)}}
+// Cohete despegando
+function cohete(){
+  esc.fog=new T.Fog(NOCHE,18,48);suelo();luna(3.4,12.2,-22,2);const g=new T.Group();esc.add(g);const bl=new T.MeshPhysicalMaterial({color:0xa9b1c2,roughness:.3,clearcoat:.7,envMapIntensity:.6}),ro=new T.MeshPhysicalMaterial({color:0xb00f1c,roughness:.3,clearcoat:.7,envMapIntensity:.6});
+  vuelta([[0,0],[.62,0],[.72,.15],[.98,1.0],[1.05,1.9],[.98,2.8],[.78,3.5]],bl,0,0,0,g);vuelta([[.78,3.5],[.56,4.05],[.28,4.55],[0,4.85]],ro,0,0,0,g);vuelta([[.35,-.3],[.55,-.32],[.5,0],[.3,0]],std(0x2a2f3d,.4,.6),0,0,0,g);
+  const v=pieza(tubo(.42,.42,.12,40),doradoM(),0,2.5,1.0,g);v.rotation.x=Math.PI/2-.04;const w=pieza(tubo(.31,.31,.14,40),new T.MeshPhysicalMaterial({color:0x2a6bd8,roughness:.08,clearcoat:1}),0,2.5,1.02,g);w.rotation.x=v.rotation.x;
+  for(let i=0;i<3;i++){const s=new T.Shape();s.moveTo(.8,1.3);s.quadraticCurveTo(1.7,.8,1.75,-.5);s.quadraticCurveTo(1.2,.05,.62,.1);s.closePath();const q=pieza(new T.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.03,bevelThickness:.03}),ro,0,0,0,g);q.geometry.translate(0,0,-.06);q.rotation.y=-Math.PI/2+i*TAU/3+Math.PI/3*0+.52}
+  const fu=[[1.0,.42,0xff7a1c,1.6],[.72,.28,0xffd23c,2.2]].map(([h,R,c,k])=>{const m=pieza(new T.ConeGeometry(R,h*2,30,1,true),brillo(c,k),0,-.3-h,0,g);m.rotation.x=Math.PI;m.castShadow=false;return m});
+  const hu=std(0xaab4cc,1,0,{envMapIntensity:.25}),nu=[];for(let i=0;i<46;i++){const m=pieza(new T.SphereGeometry(1,20,16),hu,0,0,0);nu.push([m,azar(),azar()*TAU,.5+azar()*.6])}
+  luz(0xffe8c4,230,-6,12,12,true);luz(0x4f8dff,460,8,9,-8);const f=luz(0xff8a2c,300,0,.6,4);const h=halo(0xff8a2c,0,1.2,1,6,.5);
+  return t=>{const y=1.75+.18*seno(2*t);g.position.set(.03*seno(16*t),y,0);g.rotation.y=.5*seno(t);fu[0].scale.set(1,1+.12*seno(12*t),1);fu[1].scale.set(1,1+.2*seno(16*t,.3),1);h.material.opacity=.45+.12*seno(12*t);
+    for(const[m,f,a,k]of nu){const u=(2*t+f)%1,R=.3+3.6*u;m.position.set(R*Math.cos(a),.25+.5*u*k,R*Math.sin(a)*.7);m.scale.setScalar(Math.max(.01,k*(.35+.65*u)*Math.min(1,(1-u)*3.5)))}cam.position.set(0,4.2,19);cam.lookAt(0,3.4,0)}}
+
+const ESCENAS={velas,oro,petroleo,toro,oso,muro,calle,amsterdam,barco,doce,bombilla,ajedrez,cabra,reloj,coche,ratonera,chip,balanza,torre,brandeburgo,alcala,fuji,valla,trofeo,cesta,maletin,hucha,pizza,termometro,montana,cohete,
   eeuu:()=>globo([32,-88],['ny','chi','sf'],[['ny','lon'],['sf','tok'],['ny','fra'],['chi','ny'],['sf','ny']],3.05),
   europa:()=>globo([42,8],['mad','lon','fra','mil'],[['lon','ny'],['fra','hk'],['mad','ny'],['mad','fra'],['lon','bom']],2.75),
   asia:()=>globo([24,122],['tok','hk','sha','sin'],[['tok','sf'],['hk','lon'],['tok','hk'],['sin','bom'],['sha','fra']],2.95),
