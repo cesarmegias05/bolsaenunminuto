@@ -25,8 +25,6 @@ NAVIDAD = {
     "pregunta": "¿Sabías lo del toro, sí o no?",
     "partes": [
         ("El toro de Wall Street llegó sin permiso.", imagen("toro", "El toro ilegal de Wall Street", "ilegal")),
-        ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
-        ("tres curiosidades de la bolsa.", dato("3", "Curiosidades", "velas")),
         # en.wikipedia.org/wiki/Charging_Bull
         ("Una. En diciembre de 1989,", dato("1989", "Diciembre", "eeuu")),
         ("un escultor dejó de noche, frente a la bolsa de Nueva York,", imagen("calle")),
@@ -57,8 +55,6 @@ ANO_NUEVO = {
     "pregunta": "¿Sabías lo del muro, sí o no?",
     "partes": [
         ("Wall Street se llama así por un muro.", imagen("muro", "Wall Street era un muro", "muro")),
-        ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
-        ("tres curiosidades de la bolsa.", dato("3", "Curiosidades", "velas")),
         # baruch.cuny.edu/nycdata/infrastructure/wall_street.html
         ("Una. En 1653,", imagen("muro", cifra="1653")),
         ("los holandeses levantaron una empalizada al norte de su colonia, la actual Nueva York.", imagen("muro")),
@@ -87,8 +83,6 @@ VIERNES_SANTO = {
     "pregunta": "¿Tú venderías o aguantarías?",
     "partes": [
         ("El Dow Jones llegó a caer un 22,6% en un solo día.", {"tipo": "portada", "fondo": "eeuu"}),
-        ("Ayer no abrieron ni Wall Street ni Europa, así que hoy van", libre("velas")),
-        ("tres curiosidades de la bolsa.", dato("3", "Curiosidades", "velas")),
         # federalreservehistory.org/essays/stock-market-crash-of-1987
         ("Una. Fue el 19 de octubre de 1987, el lunes negro,", dato("1987", "19 de octubre", "eeuu")),
         ("y sigue siendo su mayor caída diaria en porcentaje.", dato("-22,6%", "En un día", "eeuu")),
@@ -117,9 +111,9 @@ def video_de(hoy: date):
     if hoy.weekday() in (6, 0):
         n = (hoy - INICIO_TERMINOS).days // 7 * 2 + (hoy.weekday() == 0)   # dos por semana
         t = TERMINOS[n % len(TERMINOS)]
-        v = {**t, "etiqueta": "APRENDE BOLSA", "descripcion": f"{t['titulo']}\n\n{t['resumen']}", "hashtags": ETIQUETAS_TERMINO}
+        v = {**t, "etiqueta": "¿LO SABÍAS?", "descripcion": f"{t['titulo']}\n\n{t['resumen']}", "hashtags": ETIQUETAS_TERMINO}
     else:
-        v = {"etiqueta": "CURIOSIDADES", "hashtags": ETIQUETAS,
+        v = {"etiqueta": "¿LO SABÍAS?", "hashtags": ETIQUETAS,
              **{12: NAVIDAD, 1: ANO_NUEVO}.get(ultima_sesion(hoy).month, VIERNES_SANTO)}
     v["descripcion"] = v["descripcion"].rstrip() + f"\n\n{v['pregunta']}{PIE}{v['hashtags']}"
     return {**v, "partes": v["partes"] + cierre(v["pregunta"])}

@@ -1,6 +1,7 @@
 """Vídeos que explican un término de bolsa: salen los domingos y los lunes, en este orden (ver curiosidades.py).
 
-`pregunta` se contesta con una palabra: sale en pantalla hacia el segundo 8, cierra el vídeo y es el primer comentario.
+`pregunta` se contesta con una palabra: sale en pantalla hacia el segundo 5, cierra el vídeo y es el primer comentario.
+Los primeros 7 segundos deciden: se empieza por una historia o un dato que choque, y el término viene después.
 Textos escritos y revisados a mano. Los ejemplos con "Imagina" son inventados. Para añadir un vídeo, ponerlo al final de
 TERMINOS. Cuando se acaban, vuelven a empezar.
 """
@@ -74,12 +75,15 @@ TERMINOS = [
             ("¿Qué es el PER?", "El precio de una acción dividido entre lo que gana la empresa por cada acción. Sirve para comparar empresas parecidas.", "divisas"),
             ("Un ejemplo", "Una acción de 100 € que gana 10 € tiene un PER de 10. Una de 10 € que gana 0,50 € tiene un PER de 20.", "velas")],
     }, {
-        "titulo": "¿Comprar toda la bolsa?", "clave": "toda", "fondo": "doce",
+        "titulo": "Un millón contra los expertos", "clave": "expertos", "fondo": "doce",
         "pregunta": "¿Qué prefieres, acciones o ETF?",
         "partes": [
-            ("¿Se pueden comprar cientos de empresas de una sola vez?", imagen("doce", "¿Cientos de empresas de una vez?", "cientos")),
-            ("Sí, con un ETF.", dato("ETF", "Fondo cotizado")),
-            ("Es un fondo que se compra y se vende en bolsa, como una acción.", libre("eeuu")),
+            # longnow.org/ideas/warren-buffett-wins-million-dollar-long-bet
+            ("Warren Buffett se jugó un millón de dólares contra los expertos.", imagen("oro", "Se jugó 1 millón contra los expertos", "expertos")),
+            ("Dijo que comprar un poco de todo ganaría a sus fondos en 10 años.", imagen("doce", cifra="10 años")),
+            ("Y ganó. Un 7,1% al año, contra un 2,2%.", lista(("= Un poco de todo", "7,1%"), ("Los expertos", "2,2%"))),
+            ("Hoy eso lo puede hacer cualquiera con un ETF,", dato("ETF", "Fondo cotizado")),
+            ("un fondo que se compra y se vende en bolsa, como una acción.", libre("eeuu")),
             ("Muchos copian un índice. Por ejemplo, el S&P 500,", dato("500", "Empresas, aproximadamente", "eeuu")),
             ("que reúne a unas 500 grandes empresas de Estados Unidos.", imagen("doce")),
             ("Así, con una sola compra tienes un trocito de cada una.", imagen("doce", cifra="1 compra")),
@@ -91,11 +95,13 @@ TERMINOS = [
             ("¿Qué es un ETF?", "Un fondo que se compra y se vende en bolsa como una acción. Muchos copian un índice entero.", "doce"),
             ("Sube y baja con él", "Si el índice que copia sube, el ETF sube más o menos lo mismo. Y si baja, también.", "velas")],
     }, {
-        "titulo": "¿Cobrar por tener acciones?", "clave": "cobrar", "fondo": "divisas",
+        "titulo": "Les pagaron con especias", "clave": "especias", "fondo": "divisas",
         "pregunta": "¿Qué prefieres, dividendo o crecimiento?",
         "partes": [
-            ("¿Te pueden pagar solo por tener una acción?", imagen("divisas", "¿Te pagan por tener una acción?", "pagan")),
-            ("Sí. Se llama dividendo.", dato("Dividendo", "Parte del beneficio", "divisas")),
+            # euronews.com/2025/04/13/how-a-dutch-trading-company-started-the-worlds-first-stock-exchange
+            ("La primera gran empresa de la bolsa pagó a sus dueños con especias.", imagen("barco", "Pagó a sus dueños con especias", "especias")),
+            ("Fue en 1609. Le sobraba tanta que la repartió en lugar de dinero.", imagen("barco", cifra="1609")),
+            ("Aquel pago se llama dividendo, y hoy se cobra en dinero.", dato("Dividendo", "Parte del beneficio", "divisas")),
             ("Cuando una empresa gana dinero, puede guardarlo para crecer o repartir una parte entre sus accionistas.", imagen("doce")),
             ("Imagina que tienes 100 acciones y cada una paga 50 céntimos. Cobras 50 euros.", lista(("Acciones", "100"), ("Cada una paga", "0,50 €"), ("= Cobras", "50 €"))),
             ("Si cada acción vale 10 euros, eso es un 5% al año.", dato("5%", "Rentabilidad por dividendo")),
@@ -106,27 +112,29 @@ TERMINOS = [
             ("¿Qué es un dividendo?", "La parte del beneficio que una empresa reparte entre quienes tienen sus acciones.", "divisas"),
             ("No es dinero gratis", "Al repartirlo, el precio de la acción suele bajar más o menos lo mismo.", "velas")],
     }, {
-        "titulo": "¿Qué es el IBEX 35?", "clave": "IBEX", "fondo": "europa",
+        "titulo": "El truco del IBEX", "clave": "truco", "fondo": "europa",
         "pregunta": "¿Tú qué miras, el IBEX o Wall Street?",
         "partes": [
-            ("¿Qué significa que el IBEX suba un 1%?", imagen("europa", "¿Qué es que el IBEX suba un 1%?", "IBEX")),
-            ("El IBEX 35 es un índice:", dato("35", "Empresas", "europa")),
-            ("un grupo con 35 grandes empresas de la bolsa española.", imagen("doce")),
+            ("El IBEX puede subir aunque la mayoría de sus empresas baje.", imagen("doce", "El IBEX sube y la mayoría baja", "baja")),
+            ("Parece un truco, pero tiene explicación.", libre("europa")),
+            ("El IBEX 35 es un índice: un grupo de 35 grandes empresas de la bolsa española.", dato("35", "Empresas", "europa")),
             ("En lugar de mirar una por una, miras cómo va el grupo.", curva(SUBE, "+1%", "El grupo entero")),
             ("Pero no todas cuentan igual: las más grandes mueven más el índice.", lista(("Grande", "Pesa más"), ("Pequeña", "Pesa menos"))),
-            ("Por eso el IBEX puede subir aunque la mayoría de sus empresas baje.", libre("europa")),
+            ("Si las gigantes suben, tapan las bajadas de las demás.", imagen("doce")),
             ("Cada país tiene los suyos: el DAX en Alemania, el Nikkei en Japón, y el S&P 500 en Estados Unidos.", lista(("Alemania", "DAX"), ("Japón", "Nikkei"), ("EE. UU.", "S&P 500"), fondo="asia"))],
         "resumen": "Un índice resume en un número cómo va un grupo de empresas. El IBEX 35 reúne a 35 grandes de la bolsa española.",
         "historias": [
             ("¿Qué es un índice?", "Un número que resume cómo va un grupo de empresas. El IBEX 35 reúne a 35 de la bolsa española.", "europa"),
             ("No todas pesan igual", "Las empresas más grandes mueven más el índice. Puede subir aunque la mayoría baje.", "velas")],
     }, {
-        "titulo": "El índice del miedo", "clave": "miedo", "fondo": "oso",
+        "titulo": "El día que más miedo hubo en bolsa", "clave": "miedo", "fondo": "oso",
         "pregunta": "¿Te da miedo la bolsa, sí o no?",
         "partes": [
-            ("La bolsa tiene un índice del miedo.", imagen("oso", "La bolsa tiene un índice del miedo", "miedo")),
-            ("Se llama VIX,", dato("VIX", "El índice del miedo", "eeuu")),
-            ("y mide cuánta volatilidad se espera en la bolsa de Estados Unidos.", libre("eeuu")),
+            # cnbc.com/2020/03/16/wall-streets-fear-gauge-hits-highest-level-ever.html
+            ("Wall Street tiene un termómetro del miedo, y este fue su peor día.", imagen("oso", "El día con más miedo en Wall Street", "miedo")),
+            ("El 16 de marzo de 2020, por la pandemia, la bolsa cayó un 12%.", dato("-12%", "16 de marzo de 2020", "eeuu")),
+            ("Y el índice del miedo cerró en su récord: casi 83.", dato("82,69", "Récord al cierre", "eeuu")),
+            ("Se llama VIX, y mide cuánta volatilidad se espera en Estados Unidos.", dato("VIX", "El índice del miedo", "eeuu")),
             ("Volatilidad es cuánto se mueve un precio, hacia arriba o hacia abajo.", curva([11, 14, 10, 15, 9.5, 14.5, 11.5], "Volátil", "Grandes saltos")),
             ("Una acción tranquila se mueve poco.", curva([11, 11.6, 11.4, 12, 11.9, 12.4, 12.6], "Tranquila", "Se mueve poco a poco")),
             ("Como referencia, con el VIX por debajo de 20 se suele hablar de calma,", dato("< 20", "Calma")),
@@ -137,11 +145,13 @@ TERMINOS = [
             ("¿Qué es el VIX?", "El llamado índice del miedo. Mide cuánta volatilidad se espera en la bolsa de Estados Unidos.", "oso"),
             ("¿Y la volatilidad?", "Es cuánto se mueve un precio, hacia arriba o hacia abajo. Volátil no significa que vaya a bajar.", "velas")],
     }, {
-        "titulo": "La regla del 72", "clave": "72", "fondo": "oro",
+        "titulo": "El plan de 200 años de Franklin", "clave": "200", "fondo": "oro",
         "pregunta": "¿Tú ahorras o inviertes?",
         "partes": [
-            ("¿Cuánto tarda en duplicarse el dinero?", imagen("oro", "¿Cuánto tarda en duplicarse el dinero?", "duplicarse")),
-            ("Hay un truco para calcularlo: la regla del 72.", dato("72", "La regla", "oro")),
+            # mentalfloss.com/article/627475
+            ("Benjamin Franklin dejó dinero a dos ciudades, con un plan a 200 años.", imagen("oro", "El plan de 200 años de Franklin", "200")),
+            ("Eran 2.000 libras. Al final, había más de 6 millones de dólares.", lista(("1790", "2.000 libras"), ("= 200 años después", "6,5 M $"), fondo="oro")),
+            ("El truco es el tiempo, y se calcula con la regla del 72.", dato("72", "La regla", "oro")),
             ("Divide 72 entre el porcentaje que ganas cada año.", lista(("72", ""), ("÷ % anual", ""), ("= Años", ""), fondo="oro")),
             ("Con un 6% anual, son unos 12 años.", lista(("72 ÷ 6%", ""), ("= Unos 12 años", ""), fondo="oro")),
             ("Con un 3%, unos 24.", lista(("72 ÷ 3%", ""), ("= Unos 24 años", ""), fondo="oro")),
@@ -153,27 +163,31 @@ TERMINOS = [
             ("La regla del 72", "Divide 72 entre el porcentaje que ganas al año. El resultado son los años que tarda en duplicarse, más o menos.", "oro"),
             ("Interés compuesto", "Lo que ganas un año también genera ganancias al siguiente. En bolsa, la rentabilidad no está garantizada.", "velas")],
     }, {
-        "titulo": "¿Ganar cuando la bolsa cae?", "clave": "cae", "fondo": "oso",
+        "titulo": "Apostaron contra Volkswagen", "clave": "Volkswagen", "fondo": "oso",
         "pregunta": "¿Te atreverías, sí o no?",
         "partes": [
-            ("¿Se puede ganar dinero cuando una acción baja?", imagen("oso", "¿Ganar dinero cuando una acción baja?", "baja")),
-            ("Sí. Se llama ponerse corto,", dato("Corto", "Apostar a la baja")),
+            # corpgov.law.harvard.edu/2021/09/15 (Volkswagen short squeeze)
+            ("En 2008, Volkswagen fue por un momento la empresa más valiosa del mundo.", imagen("toro", "Volkswagen, la más valiosa del mundo", "Volkswagen")),
+            ("¿Vendía más coches? No. Muchos habían apostado a que bajaría, y les salió mal.", imagen("oso")),
+            ("Eso es ponerse corto,", dato("Corto", "Apostar a la baja")),
             ("y funciona al revés: primero vendes y después compras.", lista(("1. Vendes", ""), ("2. Compras", ""))),
             ("Imagina que te prestan una acción y la vendes por 100 euros.", dato("100 €", "La vendes prestada")),
             ("Si baja a 80, la compras, la devuelves y ganas 20.", lista(("Vendes", "100 €"), ("Compras", "80 €"), ("= Ganas", "20 €"))),
             ("Pero si sube a 150, pierdes 50.", lista(("Vendes", "100 €"), ("Compras", "150 €"), ("= Pierdes", "50 €"))),
             ("Y como un precio puede subir sin límite, la pérdida tampoco lo tiene.", curva([10, 10.6, 11.3, 12.2, 13.4, 15, 17.2, 20], "¿Hasta dónde?", "Sin techo")),
-            ("Por eso es una de las operaciones con más riesgo.", imagen("oso"))],
+            ("Con Volkswagen tuvieron que comprar todos a la vez, y el precio se disparó.", imagen("toro", signo=1))],
         "resumen": "Ponerse corto es vender una acción prestada para comprarla después. Se gana si baja, pero la pérdida no tiene límite.",
         "historias": [
             ("¿Qué es ponerse corto?", "Vender una acción prestada para comprarla después. Se gana si el precio baja.", "oso"),
             ("El riesgo", "Si el precio sube, se pierde. Y como puede subir sin límite, la pérdida tampoco lo tiene.", "velas")],
     }, {
-        "titulo": "¿Cuánto vale una empresa?", "clave": "vale", "fondo": "calle",
+        "titulo": "Una acción al precio de una casa", "clave": "casa", "fondo": "calle",
         "pregunta": "¿Cuál vale más, Apple o Nvidia?",
         "partes": [
-            ("¿Cómo se sabe cuánto vale una empresa en bolsa?", imagen("oro", "¿Cuánto vale una empresa?", "vale")),
-            ("Con una multiplicación:", libre("eeuu")),
+            # ebc.com/forex/most-expensive-stock-brka-2026 (743.510 dólares en junio de 2026)
+            ("Una sola acción de esta empresa cuesta más que muchas casas.", imagen("amsterdam", "Una acción más cara que una casa", "casa")),
+            ("Es Berkshire Hathaway, la de Warren Buffett: unos 700.000 dólares.", dato("700.000 $", "Una sola acción")),
+            ("Pero no es la empresa que más vale del mundo. Para saberlo, multiplicas", libre("eeuu")),
             ("el precio de la acción por el número de acciones.", lista(("Precio", ""), ("x Acciones", ""), ("= Valor en bolsa", ""))),
             ("Se llama capitalización.", imagen("calle")),
             ("Imagina una empresa con 1 millón de acciones a 50 euros. Vale 50 millones.", lista(("Acciones", "1 millón"), ("Precio", "50 €"), ("= Vale", "50 millones €"))),
@@ -185,48 +199,50 @@ TERMINOS = [
             ("¿Qué es la capitalización?", "Lo que vale una empresa en bolsa: el precio de la acción por el número de acciones.", "calle"),
             ("Billion no es billón", "En inglés, «billion» son mil millones. Un billón en español es un millón de millones.", "divisas")],
     }, {
-        "titulo": "¿Bajada o corrección?", "clave": "corrección", "fondo": "oso",
+        "titulo": "La trampa del 50%", "clave": "trampa", "fondo": "oso",
         "pregunta": "¿Vendes o aguantas?",
         "partes": [
-            ("¿Cuándo una bajada de la bolsa es una corrección?", imagen("oso", "¿Bajada o corrección?", "corrección")),
-            ("Cuando cae un 10% desde su último máximo.", curva([14.2, 15, 14.6, 14.8, 14, 14.2, 13.5], "-10%", "Corrección")),
+            ("Si tu dinero cae un 50%, subir un 50% no lo recupera.", imagen("oso", "Cae un 50%, sube un 50% y pierdes", "pierdes")),
+            ("Tenías 100 euros. Te quedan 50. Y con la subida, 75.", lista(("Tenías", "100 €"), ("Cae un 50%", "50 €"), ("= Sube un 50%", "75 €"))),
+            ("Para volver a 100, tiene que subir un 100%.", dato("+100%", "Para recuperarlo")),
+            ("Por eso en bolsa las caídas tienen nombre. Un 10% desde el máximo es una corrección.", curva([14.2, 15, 14.6, 14.8, 14, 14.2, 13.5], "-10%", "Corrección")),
             ("Si la caída llega al 20%, ya se habla de mercado bajista.", curva([14, 15, 14.1, 14.4, 13.1, 13.3, 12], "-20%", "Mercado bajista")),
-            ("Imagina un índice en 10.000 puntos. En 9.000 es una corrección. En 8.000, un mercado bajista.", lista(("Máximo", "10.000"), ("Corrección", "9.000"), ("Bajista", "8.000"))),
-            ("Y una trampa con los porcentajes: si algo cae un 50%,", lista(("Tenías", "100 €"), ("Cae un 50%", "50 €"))),
-            ("tiene que subir un 100% para volver a donde estaba.", lista(("Tenías", "100 €"), ("Cae un 50%", "50 €"), ("= Sube un 100%", "100 €")))],
+            ("Imagina un índice en 10.000 puntos. En 9.000 es una corrección. En 8.000, un mercado bajista.", lista(("Máximo", "10.000"), ("Corrección", "9.000"), ("Bajista", "8.000")))],
         "resumen": "Una corrección es una caída del 10% desde el último máximo. A partir del 20% se habla de mercado bajista.",
         "historias": [
             ("¿Qué es una corrección?", "Una caída del 10% desde el último máximo. Si llega al 20%, se habla de mercado bajista.", "oso"),
             ("La trampa del 50%", "Si algo cae un 50%, tiene que subir un 100% para volver a donde estaba.", "velas")],
     }, {
-        "titulo": "Vale 10 veces menos y nadie pierde", "clave": "nadie", "fondo": "oro",
+        "titulo": "Nvidia costaba 10 veces menos", "clave": "Nvidia", "fondo": "oro",
         "pregunta": "¿Conocías el split, sí o no?",
         "partes": [
-            ("¿Puede una acción valer 10 veces menos sin que nadie pierda?", imagen("oro", "¿10 veces menos y nadie pierde?", "nadie")),
-            ("Sí. Se llama split, que significa dividir.", dato("SPLIT", "Dividir")),
+            # uk.finance.yahoo.com: 1.208,88 dólares el viernes 7-jun-2024; abre a 120,38 el lunes 10
+            ("Un lunes, las acciones de Nvidia aparecieron costando 10 veces menos.", imagen("oro", "Nvidia, 10 veces más barata en un día", "Nvidia")),
+            ("Pasaron de unos 1.200 dólares a unos 120. Y nadie perdió dinero.", lista(("Viernes", "1.200 $"), ("Lunes", "120 $"))),
+            ("Fue un split, que significa dividir.", dato("SPLIT", "Dividir")),
             ("La empresa parte cada acción en varias más pequeñas.", libre("eeuu")),
             ("Si tenías 1 de 1.000 euros, pasas a tener 10 de 100.", lista(("Antes", "1 de 1.000 €"), ("Después", "10 de 100 €"))),
             ("Tienes lo mismo, pero en más trozos, como una pizza cortada en más porciones.", lista(("Antes", "1.000 €"), ("Después", "1.000 €"))),
             ("Se hace para que comprar una acción entera cueste menos.", imagen("calle")),
-            # Nvidia: split 10 por 1, efectivo el 10-jun-2024
-            ("Nvidia lo hizo en junio de 2024: 10 acciones por cada una.", dato("10 x 1", "Nvidia, junio de 2024", "eeuu"))],
+            ("Nvidia dio 10 por cada una, en junio de 2024.", dato("10 x 1", "Nvidia, junio de 2024", "eeuu"))],
         "resumen": "Un split divide cada acción en varias más pequeñas. Tienes el mismo dinero, pero en más trozos.",
         "historias": [
             ("¿Qué es un split?", "La empresa parte cada acción en varias más pequeñas. Tienes el mismo dinero, en más trozos.", "oro"),
             ("Un ejemplo", "Si tenías 1 acción de 1.000 €, pasas a tener 10 de 100 €.", "velas")],
     }, {
-        "titulo": "¿Qué es salir a bolsa?", "clave": "salir", "fondo": "calle",
+        "titulo": "La criada que invirtió en 1602", "clave": "criada", "fondo": "calle",
         "pregunta": "¿Comprarías el primer día, sí o no?",
         "partes": [
-            ("¿Qué pasa cuando una empresa sale a bolsa?", imagen("doce", "¿Qué pasa al salir a bolsa?", "salir")),
-            ("Que vende una parte de sí misma al público por primera vez.", imagen("doce")),
+            # euronews.com/2025/04/13/how-a-dutch-trading-company-started-the-worlds-first-stock-exchange
+            ("En 1602, una criada compró acciones de la primera gran empresa de la bolsa.", imagen("barco", "La criada que invirtió en 1602", "criada")),
+            ("Se llamaba Neeltgen Cornelis, y puso 100 florines.", imagen("amsterdam", cifra="1602")),
+            ("La empresa buscaba dinero para sus barcos, y vendió una parte a quien quisiera.", imagen("barco")),
+            ("Hoy eso se llama salir a bolsa.", imagen("calle")),
             ("La empresa o sus dueños reciben dinero, y llegan nuevos accionistas.", libre("divisas")),
             ("Antes de empezar se fija un precio. Después lo decide el mercado.", lista(("Antes", "Precio fijado"), ("Después", "Compra y venta"))),
             ("Por eso el primer día puede haber grandes subidas o bajadas.", curva([10, 14, 11, 15, 12.5, 13.5, 12], "Primer día", "Puede moverse mucho")),
             ("A cambio, tiene que publicar sus cuentas con regularidad.", libre("eeuu")),
-            ("En las noticias lo verás como OPV, o IPO en inglés.", lista(("Español", "OPV"), ("Inglés", "IPO"))),
-            # guinnessworldrecords.com/world-records/oldest-stock-exchange
-            ("Ya se hacía en 1602, con la Compañía Holandesa de las Indias Orientales.", imagen("barco", cifra="1602"))],
+            ("En las noticias lo verás como OPV, o IPO en inglés.", lista(("Español", "OPV"), ("Inglés", "IPO")))],
         "resumen": "Salir a bolsa es vender una parte de la empresa al público por primera vez. En las noticias lo verás como OPV o IPO.",
         "historias": [
             ("¿Qué es salir a bolsa?", "Vender una parte de la empresa al público por primera vez. También se llama OPV, o IPO en inglés.", "calle"),
