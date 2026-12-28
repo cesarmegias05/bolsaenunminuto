@@ -56,8 +56,9 @@ ANO_NUEVO = {
     "partes": [
         ("Wall Street se llama así por un muro.", imagen("muro", "Wall Street era un muro", "muro")),
         # baruch.cuny.edu/nycdata/infrastructure/wall_street.html
-        ("Una. En 1653,", imagen("muro", cifra="1653")),
-        ("los holandeses levantaron una empalizada al norte de su colonia, la actual Nueva York.", imagen("muro")),
+        ("Donde hoy está la calle más famosa de la bolsa,", imagen("calle")),
+        ("en 1653 había una empalizada de madera.", imagen("muro", cifra="1653")),
+        ("La levantaron los holandeses al norte de su colonia, la actual Nueva York.", imagen("muro")),
         ("Los ingleses la derribaron en 1699, pero la calle se quedó con el nombre: la calle del muro.", imagen("calle")),
         # guinnessworldrecords.com/world-records/oldest-stock-exchange
         ("Dos. La bolsa más antigua del mundo es la de Ámsterdam.", imagen("amsterdam")),

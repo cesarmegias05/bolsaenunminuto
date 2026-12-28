@@ -1,7 +1,8 @@
 """Vídeos que explican un término de bolsa: salen los domingos y los lunes, en este orden (ver curiosidades.py).
 
 `pregunta` se contesta con una palabra: sale en pantalla hacia el segundo 5, cierra el vídeo y es el primer comentario.
-Los primeros 7 segundos deciden: se empieza por una historia o un dato que choque, y el término viene después.
+Los primeros 7 segundos deciden: se empieza por una historia o un dato que choque, y el término viene después
+de un ejemplo. La segunda escena entra hacia el segundo 3 y cambia de fondo: con la misma imagen 6 segundos, la gente se va.
 Textos escritos y revisados a mano. Los ejemplos con "Imagina" son inventados. Para añadir un vídeo, ponerlo al final de
 TERMINOS. Cuando se acaban, vuelven a empezar.
 """
@@ -100,7 +101,7 @@ TERMINOS = [
         "partes": [
             # euronews.com/2025/04/13/how-a-dutch-trading-company-started-the-worlds-first-stock-exchange
             ("La primera gran empresa de la bolsa pagó a sus dueños con especias.", imagen("barco", "Pagó a sus dueños con especias", "especias")),
-            ("Fue en 1609. Le sobraba tanta que la repartió en lugar de dinero.", imagen("barco", cifra="1609")),
+            ("Fue en 1609. Le sobraba tanta que la repartió en lugar de dinero.", imagen("amsterdam", cifra="1609")),
             ("Aquel pago se llama dividendo, y hoy se cobra en dinero.", dato("Dividendo", "Parte del beneficio", "divisas")),
             ("Cuando una empresa gana dinero, puede guardarlo para crecer o repartir una parte entre sus accionistas.", imagen("doce")),
             ("Imagina que tienes 100 acciones y cada una paga 50 céntimos. Cobras 50 euros.", lista(("Acciones", "100"), ("Cada una paga", "0,50 €"), ("= Cobras", "50 €"))),
@@ -116,11 +117,10 @@ TERMINOS = [
         "pregunta": "¿Tú qué miras, el IBEX o Wall Street?",
         "partes": [
             ("El IBEX puede subir aunque la mayoría de sus empresas baje.", imagen("doce", "El IBEX sube y la mayoría baja", "baja")),
-            ("Parece un truco, pero tiene explicación.", libre("europa")),
+            ("Imagina una grande que sube, y dos pequeñas que bajan. Como la grande pesa más, el grupo sube.", lista(("Grande", "▲ Sube"), ("Pequeña", "▼ Baja"), ("Pequeña", "▼ Baja"), ("= El grupo", "Sube"))),
             ("El IBEX 35 es un índice: un grupo de 35 grandes empresas de la bolsa española.", dato("35", "Empresas", "europa")),
             ("En lugar de mirar una por una, miras cómo va el grupo.", curva(SUBE, "+1%", "El grupo entero")),
-            ("Pero no todas cuentan igual: las más grandes mueven más el índice.", lista(("Grande", "Pesa más"), ("Pequeña", "Pesa menos"))),
-            ("Si las gigantes suben, tapan las bajadas de las demás.", imagen("doce")),
+            ("Pero no todas cuentan igual: las más grandes mueven más el índice.", imagen("doce")),
             ("Cada país tiene los suyos: el DAX en Alemania, el Nikkei en Japón, y el S&P 500 en Estados Unidos.", lista(("Alemania", "DAX"), ("Japón", "Nikkei"), ("EE. UU.", "S&P 500"), fondo="asia"))],
         "resumen": "Un índice resume en un número cómo va un grupo de empresas. El IBEX 35 reúne a 35 grandes de la bolsa española.",
         "historias": [
@@ -150,7 +150,7 @@ TERMINOS = [
         "partes": [
             # mentalfloss.com/article/627475
             ("Benjamin Franklin dejó dinero a dos ciudades, con un plan a 200 años.", imagen("oro", "El plan de 200 años de Franklin", "200")),
-            ("Eran 2.000 libras. Al final, había más de 6 millones de dólares.", lista(("1790", "2.000 libras"), ("= 200 años después", "6,5 M $"), fondo="oro")),
+            ("Eran 2.000 libras. Al final, había más de 6 millones de dólares.", lista(("1790", "2.000 libras"), ("= 200 años después", "6,5 M $"), fondo="eeuu")),
             ("El truco es el tiempo, y se calcula con la regla del 72.", dato("72", "La regla", "oro")),
             ("Divide 72 entre el porcentaje que ganas cada año.", lista(("72", ""), ("÷ % anual", ""), ("= Años", ""), fondo="oro")),
             ("Con un 6% anual, son unos 12 años.", lista(("72 ÷ 6%", ""), ("= Unos 12 años", ""), fondo="oro")),
