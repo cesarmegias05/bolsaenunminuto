@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parent
 FPS = 30
 PERSONAJES = ("profesor", "presentador")
+TORO = "fuerte_"   # "fuerte_" = toro cachas; "" = torito de dibujos
 FUNDIDO = 0.5   # se dibuja un poco antes y después de cada escena, para los fundidos
 
 
@@ -106,7 +107,7 @@ def dibujar_personaje(escenas, voz, total, retraso, carpeta):
         tramos = [(e["ini"] - FUNDIDO, e["fin"] + FUNDIDO) for e in escenas if e["fondo"] == nombre]
         tareas = [(p, str(carpeta / nombre / f"{i + 1:04d}.jpg")) for i, p in enumerate(postura)
                   if any(a <= p["t"] <= b for a, b in tramos)]
-        url = f"http://127.0.0.1:{servidor.server_port}/personaje/personaje.html?e={nombre}"
+        url = f"http://127.0.0.1:{servidor.server_port}/personaje/personaje.html?e={TORO}{nombre}"
         tam = -(-len(tareas) // nucleos)
         trabajos += [(url, json.loads(json.dumps(tareas[i:i + tam]))) for i in range(0, len(tareas), tam)]
     with ProcessPoolExecutor(nucleos) as ej:
