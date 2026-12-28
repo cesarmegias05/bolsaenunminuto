@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import shutil
 import subprocess
 import threading
 from concurrent.futures import ProcessPoolExecutor
@@ -16,6 +17,7 @@ RAIZ = Path(__file__).resolve().parent
 FPS = 30
 PERSONAJES = ("profesor", "presentador")
 TORO = "fuerte_"   # "fuerte_" = toro cachas; "" = torito de dibujos
+PASO = 2        # se dibuja un fotograma de cada dos (15 por segundo, como en animación) para tardar la mitad
 FUNDIDO = 0.5   # se dibuja un poco antes y después de cada escena, para los fundidos
 
 
@@ -104,13 +106,18 @@ def dibujar_personaje(escenas, voz, total, retraso, carpeta):
     trabajos, nucleos = [], os.cpu_count() or 2
     for nombre in {e["fondo"] for e in escenas} & set(PERSONAJES):
         (carpeta / nombre).mkdir(parents=True, exist_ok=True)
-        tramos = [(e["ini"] - FUNDIDO, e["fin"] + FUNDIDO) for e in escenas if e["fondo"] == nombre]
+        tramos = [(e["ini"] - FUNDIDO - PASO / FPS, e["fin"] + FUNDIDO) for e in escenas if e["fondo"] == nombre]
         tareas = [(p, str(carpeta / nombre / f"{i + 1:04d}.jpg")) for i, p in enumerate(postura)
-                  if any(a <= p["t"] <= b for a, b in tramos)]
+                  if i % PASO == 0 and any(a <= p["t"] <= b for a, b in tramos)]
         url = f"http://127.0.0.1:{servidor.server_port}/personaje/personaje.html?e={TORO}{nombre}"
         tam = -(-len(tareas) // nucleos)
         trabajos += [(url, json.loads(json.dumps(tareas[i:i + tam]))) for i in range(0, len(tareas), tam)]
     with ProcessPoolExecutor(nucleos) as ej:
         list(ej.map(_trabajo, trabajos))
     servidor.shutdown()
+    for _, tareas in trabajos:   # los saltados repiten el anterior
+        for _, archivo in tareas:
+            a = Path(archivo)
+            for k in range(1, PASO):
+                shutil.copy(a, a.with_name(f"{int(a.stem) + k:04d}.jpg"))
     print(f"Personaje: {sum(len(t) for _, t in trabajos)} fotogramas")
