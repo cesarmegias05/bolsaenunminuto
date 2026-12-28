@@ -22,13 +22,16 @@ FUNDIDO = 0.5   # se dibuja un poco antes y después de cada escena, para los fu
 
 
 def con_personaje(escenas, nombre):
-    """El personaje sale en todas las escenas menos en las que ya enseñan una imagen (tipo "imagen")."""
+    """El personaje sale en las escenas sin fondo propio ("velas"). En las demás se ve entera la imagen de lo que se cuenta,
+    con el dato arriba ("alto")."""
     salida = []
     if escenas[-1]["tipo"] == "fin":   # la pregunta ya sale en la pizarra mientras la dice
         *escenas, dicha, final = escenas
         escenas.append({**final, "ini": dicha["ini"]})
     for e in escenas:
-        if e["tipo"] != "imagen":
+        if e["fondo"] != "velas":
+            e = {**e, "alto": e["tipo"] != "imagen"}
+        else:
             e = {**e, "fondo": nombre}
             if e["tipo"] == "libre":   # sin rótulo: subtítulos abajo, que no le tapen la cara
                 e.update(tipo="imagen", titulo="", cifra="", signo=0)
