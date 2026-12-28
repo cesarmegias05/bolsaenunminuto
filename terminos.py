@@ -64,7 +64,7 @@ TERMINOS = [
         "pregunta": "¿Conocías el PER, sí o no?",
         "partes": [
             ("¿Una acción de 10 euros es más barata que una de 100?", imagen("divisas", "¿Qué acción es más barata?", "barata")),
-            ("No tiene por qué. Depende de cuánto gana la empresa.", libre("divisas")),
+            ("No tiene por qué. Depende de cuánto gana la empresa.", dato("Depende", "De lo que gana la empresa", "divisas")),
             ("Para compararlo se usa el PER,", dato("PER", "Precio entre beneficio")),
             ("que es el precio de la acción dividido entre el beneficio por acción.", lista(("Precio", ""), ("÷ Beneficio", ""), ("= PER", ""))),
             ("Imagina una acción que cuesta 100 euros y gana 10 al año. Su PER es 10.", lista(("Precio", "100 €"), ("Beneficio", "10 €"), ("= PER", "10"))),
@@ -82,16 +82,16 @@ TERMINOS = [
         "partes": [
             # longnow.org/ideas/warren-buffett-wins-million-dollar-long-bet
             ("Warren Buffett se jugó un millón de dólares contra los expertos.", imagen("ajedrez", "Retó a los expertos", "expertos")),
-            ("Dijo que comprar un poco de todo ganaría a sus fondos en 10 años.", imagen("doce", cifra="10 años")),
+            ("Dijo que comprar un poco de todo ganaría a sus fondos en 10 años.", dato("10 años", "Duró la apuesta")),
             ("Y ganó. Un 7,1% al año, contra un 2,2%.", lista(("= Un poco de todo", "7,1%"), ("Los expertos", "2,2%"), fondo="ajedrez")),
             ("Hoy eso lo puede hacer cualquiera con un ETF,", dato("ETF", "Fondo cotizado", "ajedrez")),
-            ("un fondo que se compra y se vende en bolsa, como una acción.", libre("ajedrez")),
+            ("un fondo que se compra y se vende en bolsa, como una acción.", dato("ETF", "Se compra y vende en bolsa", "ajedrez")),
             ("Muchos copian un índice. Por ejemplo, el S&P 500,", dato("500", "Empresas, aproximadamente", "calle")),
             ("que reúne a unas 500 grandes empresas de Estados Unidos.", imagen("doce")),
             ("Así, con una sola compra tienes un trocito de cada una.", imagen("doce", cifra="1 compra")),
             ("Si el índice sube, el ETF sube más o menos lo mismo.", curva(SUBE, "Sube", "Índice y ETF")),
             ("Y si baja, también baja.", curva(BAJA, "Baja", "Índice y ETF")),
-            ("Además, cobra una comisión cada año, normalmente pequeña.", libre("ajedrez"))],
+            ("Además, cobra una comisión cada año, normalmente pequeña.", dato("Comisión", "Cada año", "ajedrez"))],
         "resumen": "Un ETF es un fondo que se compra y se vende en bolsa como una acción. Muchos copian un índice, como el S&P 500.",
         "historias": [
             ("¿Qué es un ETF?", "Un fondo que se compra y se vende en bolsa como una acción. Muchos copian un índice entero.", "doce"),
@@ -108,7 +108,7 @@ TERMINOS = [
             ("Imagina que tienes 100 acciones y cada una paga 50 céntimos. Cobras 50 euros.", lista(("Acciones", "100"), ("Cada una paga", "0,50 €"), ("= Cobras", "50 €"))),
             ("Si cada acción vale 10 euros, eso es un 5% al año.", dato("5%", "Rentabilidad por dividendo")),
             ("Pero no es dinero gratis. Al repartirlo, el precio de la acción suele bajar más o menos lo mismo.", curva([13, 13.4, 13.2, 13.6, 12.6, 12.7, 12.5], "- 0,50 €", "Al repartir el dividendo")),
-            ("Y la empresa puede reducirlo o quitarlo.", libre("barco"))],
+            ("Y la empresa puede reducirlo o quitarlo.", dato("Ojo", "Puede bajar o desaparecer", "barco"))],
         "resumen": "El dividendo es la parte del beneficio que una empresa reparte entre sus accionistas. No es dinero gratis, y puede cambiar.",
         "historias": [
             ("¿Qué es un dividendo?", "La parte del beneficio que una empresa reparte entre quienes tienen sus acciones.", "divisas"),
@@ -140,7 +140,7 @@ TERMINOS = [
             ("Una acción tranquila se mueve poco.", curva([11, 11.6, 11.4, 12, 11.9, 12.4, 12.6], "Tranquila", "Se mueve poco a poco")),
             ("Como referencia, con el VIX por debajo de 20 se suele hablar de calma,", dato("< 20", "Calma")),
             ("y por encima de 30, de mucha tensión.", dato("> 30", "Mucha tensión")),
-            ("Ojo: volátil no significa que vaya a bajar. Significa que se mueve mucho.", libre("oso"))],
+            ("Ojo: volátil no significa que vaya a bajar. Significa que se mueve mucho.", dato("Volátil", "No significa que baje", "oso"))],
         "resumen": "El VIX mide cuánta volatilidad se espera en la bolsa de Estados Unidos. Volátil no es que baje: es que se mueve mucho.",
         "historias": [
             ("¿Qué es el VIX?", "El llamado índice del miedo. Mide cuánta volatilidad se espera en la bolsa de Estados Unidos.", "oso"),
@@ -158,7 +158,7 @@ TERMINOS = [
             ("Con un 3%, unos 24.", lista(("72 ÷ 3%", ""), ("= Unos 24 años", ""), fondo="reloj")),
             ("Es gracias al interés compuesto: lo que ganas un año también genera ganancias al siguiente.", curva([10, 10.6, 11.3, 12.2, 13.4, 15, 17.2, 20], "x2", "Interés compuesto")),
             ("100 euros al 6% son 106 el primer año, y algo más de 112 el segundo.", lista(("Hoy", "100 €"), ("Año 1", "106 €"), ("Año 2", "112,36 €"))),
-            ("Eso sí: en bolsa la rentabilidad no está garantizada, y hay años de pérdidas.", libre("reloj"))],
+            ("Eso sí: en bolsa la rentabilidad no está garantizada, y hay años de pérdidas.", dato("Ojo", "No está garantizado", "reloj"))],
         "resumen": "Divide 72 entre el porcentaje anual y sabrás, más o menos, en cuántos años se duplica el dinero. Es el interés compuesto.",
         "historias": [
             ("La regla del 72", "Divide 72 entre el porcentaje que ganas al año. El resultado son los años que tarda en duplicarse, más o menos.", "oro"),
@@ -188,7 +188,7 @@ TERMINOS = [
             # ebc.com/forex/most-expensive-stock-brka-2026 (743.510 dólares en junio de 2026)
             ("Una sola acción de esta empresa cuesta más que muchas casas.", imagen("balanza", "Cuesta más que una casa", "casa")),
             ("Es Berkshire Hathaway, la de Warren Buffett: unos 700.000 dólares.", dato("700.000 $", "Una sola acción", "calle")),
-            ("Pero no es la empresa que más vale del mundo. Para saberlo, multiplicas", libre("balanza")),
+            ("Pero no es la empresa que más vale del mundo. Para saberlo, multiplicas", dato("¿Cuánto vale?", "La empresa entera", "balanza")),
             ("el precio de la acción por el número de acciones.", lista(("Precio", ""), ("x Acciones", ""), ("= Valor en bolsa", ""), fondo="balanza")),
             ("Se llama capitalización.", imagen("calle")),
             ("Imagina una empresa con 1 millón de acciones a 50 euros. Vale 50 millones.", lista(("Acciones", "1 millón"), ("Precio", "50 €"), ("= Vale", "50 millones €"))),
@@ -221,7 +221,7 @@ TERMINOS = [
             ("Un lunes, las acciones de Nvidia aparecieron costando 10 veces menos.", imagen("chip", "Nvidia, 10 veces más barata", "Nvidia")),
             ("Pasaron de unos 1.200 dólares a unos 120. Y nadie perdió dinero.", lista(("Viernes", "1.200 $"), ("Lunes", "120 $"), fondo="calle")),
             ("Fue un split, que significa dividir.", dato("SPLIT", "Dividir", "chip")),
-            ("La empresa parte cada acción en varias más pequeñas.", libre("chip")),
+            ("La empresa parte cada acción en varias más pequeñas.", dato("1 → 10", "La misma acción, en trozos", "chip")),
             ("Si tenías 1 de 1.000 euros, pasas a tener 10 de 100.", lista(("Antes", "1 de 1.000 €"), ("Después", "10 de 100 €"))),
             ("Tienes lo mismo, pero en más trozos, como una pizza cortada en más porciones.", lista(("Antes", "1.000 €"), ("Después", "1.000 €"))),
             ("Se hace para que comprar una acción entera cueste menos.", imagen("calle")),
@@ -239,10 +239,10 @@ TERMINOS = [
             ("Se llamaba Neeltgen Cornelis, y puso 100 florines.", imagen("amsterdam", cifra="1602")),
             ("La empresa buscaba dinero para sus barcos, y vendió una parte a quien quisiera.", imagen("barco")),
             ("Hoy eso se llama salir a bolsa.", imagen("calle")),
-            ("La empresa o sus dueños reciben dinero, y llegan nuevos accionistas.", libre("divisas")),
+            ("La empresa o sus dueños reciben dinero, y llegan nuevos accionistas.", dato("Dinero", "A cambio de acciones", "divisas")),
             ("Antes de empezar se fija un precio. Después lo decide el mercado.", lista(("Antes", "Precio fijado"), ("Después", "Compra y venta"))),
             ("Por eso el primer día puede haber grandes subidas o bajadas.", curva([10, 14, 11, 15, 12.5, 13.5, 12], "Primer día", "Puede moverse mucho")),
-            ("A cambio, tiene que publicar sus cuentas con regularidad.", libre("calle")),
+            ("A cambio, tiene que publicar sus cuentas con regularidad.", dato("Cuentas", "Públicas, con regularidad", "calle")),
             ("En las noticias lo verás como OPV, o IPO en inglés.", lista(("Español", "OPV"), ("Inglés", "IPO")))],
         "resumen": "Salir a bolsa es vender una parte de la empresa al público por primera vez. En las noticias lo verás como OPV o IPO.",
         "historias": [

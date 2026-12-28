@@ -10,6 +10,7 @@ from pathlib import Path
 import pildoras
 from escena import crear_escenas, crear_grupos, crear_portada, escenas_de
 from historias import fecha_corta
+from personaje import PERSONAJES, dibujar_personaje
 from render import FPS, dibujar, dibujar_video, extraer_fondos
 from voz import generar_voz
 
@@ -65,7 +66,9 @@ def montar(spec, voz, carpeta):
               f"{(e.get('m') or {}).get('nombre', '') or e.get('cifra', '')}")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        spec["nfondo"] = extraer_fondos({e["fondo"] for e in [portada, *spec["escenas"]]}, tmp / "fondos")
+        spec["nfondo"] = extraer_fondos({e["fondo"] for e in [portada, *spec["escenas"]]} - set(PERSONAJES), tmp / "fondos")
+        if any(e["fondo"] in PERSONAJES for e in spec["escenas"]):
+            dibujar_personaje(spec["escenas"], voz, total, INICIO_VOZ, tmp / "fondos")
         spec["fondos"] = (tmp / "fondos").as_uri()
         dibujar({**spec, "dur": 0, "grupos": [], "escenas": [portada]}, [(0, carpeta / "portada.jpg")])   # miniatura en Instagram
         dibujar_video(spec, tmp / "cuadros")

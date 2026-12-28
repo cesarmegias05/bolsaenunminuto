@@ -1,0 +1,158 @@
+<!doctype html><!-- El torito que explica los vídeos: ?e=profesor (pizarra) o ?e=presentador (mesa de informativo). Lo usa personaje.py --><meta charset="utf-8"><style>@font-face{font-family:Archivo;src:url(/plantilla/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/personaje/three/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from '/personaje/three/RoomEnvironment.js';
+import {RoundedBoxGeometry} from '/personaje/three/RoundedBoxGeometry.js';
+const Q=new URLSearchParams(location.search).get('e'),W=1080,H=1920,TAU=Math.PI*2;const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.72;r.shadowMap.enabled=true;document.body.append(r.domElement);
+const esc=new T.Scene(),cam=new T.PerspectiveCamera(26,W/H,.1,100);cam.position.set(0,4.5,21.9);cam.lookAt(0,4.16,0);
+esc.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const luz=(c,f,x,y,z,s)=>{const l=new T.DirectionalLight(c,f);l.position.set(x,y,z);if(s){l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-4,right:4,top:6,bottom:-2});l.shadow.radius=5;l.shadow.bias=-.0008}esc.add(l)};
+luz(0xfff1dc,2.3,-3,6,8,true);luz(0x5b9bff,2.6,5,4,-5);luz(0xffb060,1.6,-5,3,-4);
+const mat=(color,o={})=>new T.MeshPhysicalMaterial({color,roughness:.55,sheen:.2,sheenRoughness:.5,sheenColor:new T.Color(color).lerp(new T.Color(0xffffff),.4),envMapIntensity:.38,...o});
+const pon=(g,m,p,x=0,y=0,z=0,s)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);if(s)q.scale.set(...s);q.castShadow=q.receiveShadow=true;p.add(q);return q};
+const bola=(R=1)=>new T.SphereGeometry(R,24,18),c3=p=>new T.CatmullRomCurve3(p.map(q=>new T.Vector3(...q)));
+const tubo=(p,rs,m,pa)=>{ // tubo con grosor variable
+  const c=c3(p),n=40,g=new T.TubeGeometry(c,n,1,18,false),a=g.attributes.position,ce=c.getSpacedPoints(n);for(let i=0;i<=n;i++){const u=i/n*(rs.length-1),k=Math.min(rs.length-2,Math.floor(u)),R=rs[k]+(rs[k+1]-rs[k])*(u-k);for(let j=0;j<=18;j++){const q=i*19+j;a.setXYZ(q,ce[i].x+(a.getX(q)-ce[i].x)*R,ce[i].y+(a.getY(q)-ce[i].y)*R,ce[i].z+(a.getZ(q)-ce[i].z)*R)}}g.computeVertexNormals();const o=pon(g,m,pa);pon(bola(rs[0]),m,pa,...p[0]);pon(bola(rs[rs.length-1]),m,pa,...p[p.length-1]);return o};
+const blanco=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.12,clearcoat:1,envMapIntensity:.6}),negro=new T.MeshPhysicalMaterial({color:0x0b0a10,roughness:.1,clearcoat:1}),luzOjo=new T.MeshBasicMaterial({color:0xffffff});
+const oro=new T.MeshPhysicalMaterial({color:0xf0ac2c,metalness:1,roughness:.25,clearcoat:.4,envMapIntensity:1.5});
+
+function ojo(p,x,y,z,R,iris,parp){const g=new T.Group();g.position.set(x,y,z);p.add(g);const gl=new T.Group();g.add(gl);pon(bola(R),blanco,gl,0,0,0,[.9,1.1,.62]);
+  const pu=new T.Group();gl.add(pu);pon(bola(R*.60),new T.MeshPhysicalMaterial({color:iris,roughness:.15,clearcoat:1}),pu,0,0,R*.30,[1,1.08,.62]);pon(bola(R*.40),negro,pu,0,0,R*.47,[1,1.08,.62]);pon(bola(R*.15),luzOjo,pu,-R*.2,R*.24,R*.72);pon(bola(R*.07),luzOjo,pu,R*.2,-R*.16,R*.72);
+  const pa=pon(new T.SphereGeometry(R*1.04,40,24,0,TAU,0,Math.PI/2),parp,g,0,0,0,[.92,1.12,.7]);return{g,gl,pu,pa}}
+function boca(p,x,y,z,esc0=1){const g=new T.Group();g.position.set(x,y,z);p.add(g);const in_=new T.Mesh(bola(1),new T.MeshStandardMaterial({color:0x4a0f16,roughness:.6}));g.add(in_);const le=new T.Mesh(bola(1),new T.MeshStandardMaterial({color:0xf0596b,roughness:.4}));g.add(le);
+  const di=new T.Mesh(new RoundedBoxGeometry(1,1,1,4,.2),blanco);g.add(di);const so=new T.Mesh(new T.TorusGeometry(.42*esc0,.035*esc0,12,40,Math.PI*.8),new T.MeshStandardMaterial({color:0x4a0f16}));so.rotation.z=Math.PI+Math.PI*.1;g.add(so);
+  return(o,a)=>{const ab=o>.08;so.visible=!ab;in_.visible=le.visible=di.visible=ab;const w=(.42+.12*a)*esc0,h=(.07+.40*o)*esc0;in_.scale.set(w,h,.10);in_.position.y=-h*.45;le.scale.set(w*.62,h*.42,.07);le.position.set(0,-h*.95,.055);di.scale.set(w*1.12,Math.min(.13*esc0,h*.4),.06);di.position.set(0,h*.18,.085);so.position.y=.2*esc0}}
+function brazo(p,s,m,mano,x,y){const h=new T.Group();h.position.set(s*x,y,.05);p.add(h);tubo([[0,0,0],[s*.12,-.38,.06],[s*.10,-.72,.2]],[.25,.22,.2],m,h);const cod=new T.Group();h.add(cod);pon(bola(.27),mano,h,s*.1,-.86,.26,[1,1,1]);return h}
+
+function cabezaToro(p,o){const h=new T.Group();h.position.set(0,2.95,0);p.add(h);const pel=mat(o.piel),cl=mat(o.hocico);
+  pon(bola(1.22),pel,h,0,.12,0,[1.06,1,.92]);pon(bola(.9),pel,h,0,-.4,.12,[1.08,.72,.92]);
+  pon(bola(.72),cl,h,0,-.47,.72,[1.16,.76,.72]);for(const s of[1,-1])pon(bola(.085),new T.MeshStandardMaterial({color:0x7a3b3b,roughness:.5}),h,s*.27,-.2,1.21,[1.25,.85,.5]);
+  for(const s of[1,-1]){const e=new T.Group();e.position.set(s*1.18,.32,-.05);e.rotation.z=s*-.28;h.add(e);pon(bola(.42),pel,e,s*.28,0,0,[1.25,.62,.4]);pon(bola(.3),mat(0xf2a0a0),e,s*.3,-.01,.1,[1.25,.6,.35]);h['or'+s]=e;
+    tubo([[s*.62,1.02,.05],[s*1.02,1.3,.08],[s*1.12,1.78,.16],[s*.92,2.08,.22]],[.25,.21,.14,.03],o.cuerno||oro,h)}
+  for(const s of[1,-1])pon(bola(.2),new T.MeshStandardMaterial({color:0xff8f7a,transparent:true,opacity:.55,roughness:.9}),h,s*.86,-.2,.72,[1,.62,.4]);
+  const pm=mat(o.pelo);for(const[x,y,z,R,a]of[[0,1.24,.42,.34,0],[-.3,1.2,.36,.28,.5],[.3,1.2,.36,.28,-.5],[.06,1.02,.78,.26,.2],[-.2,1.05,.7,.22,.4],[.27,1.07,.68,.2,-.4]])pon(bola(R),pm,h,x,y,z,[.85,1,.7]).rotation.z=a;
+  const pp=mat(new T.Color(o.piel).multiplyScalar(.82)),ojos=[1,-1].map(s=>ojo(h,s*.43,.34,.93,.36,o.iris,pp)),cej=[1,-1].map(s=>{const c=pon(new T.CapsuleGeometry(.065,.36,8,16),mat(o.pelo),h,s*.45,.88,1.02);c.rotation.z=Math.PI/2;return[c,s]});
+  return{h,ojos,cej,boca:boca(h,0,-.52,1.21,.78)}}
+function cuerpoToro(p,o){const pel=mat(o.piel),pez=mat(0x3a2418,{roughness:.35});pon(bola(.95),o.ropa,p,0,1.32,0,[1,1.02,.82]);for(const s of[1,-1]){tubo([[s*.42,.8,0],[s*.44,.42,.02],[s*.44,.2,.05]],[.36,.31,.29],o.pantalon||pel,p);pon(new RoundedBoxGeometry(.62,.34,.78,6,.15),o.zapato||pez,p,s*.45,.13,.12)}
+  tubo([[.3,1.0,-.7],[.95,.9,-.95],[1.3,1.35,-.8],[1.25,1.75,-.7]],[.07,.06,.06,.06],pel,p);pon(bola(.18),mat(o.pelo),p,1.25,1.85,-.7,[.9,1.2,.9])}
+
+function tabla(w,h,pinta){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const x=c.getContext('2d');pinta(x,c.width,c.height);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+const plano=(w,h,tex,x,y,z,o={})=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,toneMapped:false,...o}));q.position.set(x,y,z);esc.add(q);return q};
+const extra=[];
+function estudio(){
+  plano(26,30,tabla(26,30,(x,w,h)=>{const g=x.createRadialGradient(w/2,h*.45,60,w/2,h*.5,w*.62);g.addColorStop(0,'#1f4bb0');g.addColorStop(.45,'#0f2a6e');g.addColorStop(1,'#060f2c');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='#5f9bff22';x.lineWidth=2;for(let i=0;i<40;i++){x.beginPath();x.moveTo(i*w/40,0);x.lineTo(i*w/40,h);x.stroke();x.beginPath();x.moveTo(0,i*h/40);x.lineTo(w,i*h/40);x.stroke()}}),0,5,-7);
+  const m=new RoundedBoxGeometry(5.3,3.1,.2,6,.1);pon(m,mat(0x0a1230,{roughness:.3,metalness:.5}),esc,0,6.75,-2.3);const v=[];
+  plano(5.02,2.82,tabla(5.02,2.82,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#123a94');g.addColorStop(1,'#081a4a');x.fillStyle=g;x.fillRect(0,0,w,h);let y=h*.72;let r=5;const az=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<22;i++){const d=(az()-.4)*70,s=d>0;x.globalAlpha=.32;x.fillStyle=s?'#1fd67a':'#ff4d5e';x.fillRect(20+i*46,Math.min(y,y-d),26,Math.max(10,Math.abs(d)));x.fillRect(31+i*46,Math.min(y,y-d)-18,4,Math.abs(d)+36);y-=d*.75}}),0,6.75,-2.18);
+  for(const s of[1,-1]){const b=new T.Mesh(new RoundedBoxGeometry(.09,3.1,.12,3,.04),new T.MeshBasicMaterial({color:0xffc22e,toneMapped:false}));b.position.set(s*2.68,6.75,-2.2);esc.add(b)}
+  const d=new T.Group();d.position.y=-.1;esc.add(d);const az=mat(0x0f2466,{roughness:.25,clearcoat:.8});const f=pon(new T.CylinderGeometry(3.1,2.75,2.0,96,1,false),az,d,0,.72,1.1,[1,1,.62]);pon(new T.CylinderGeometry(3.3,3.3,.16,96),mat(0xe9eefb,{roughness:.2,clearcoat:1}),d,0,1.78,1.1,[1,1,.64]);for(const y of[1.55,-.1])pon(new T.CylinderGeometry(3.12-(1.55-y)*.17,3.12-(1.55-y)*.17,.07,96),new T.MeshBasicMaterial({color:0xffc22e,toneMapped:false}),d,0,y,1.1,[1,1,.63]).castShadow=false;
+  const le=plano(3.7,.62,tabla(3.7,.62,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#ffc22e';x.font='900 104px Archivo';x.textAlign='center';x.textBaseline='middle';x.fillText('BOLSA EN 1 MINUTO',w/2,h/2+6,w-30)}),0,1.0,3.15,{transparent:true});le.position.y-=.62;
+  const mi=mat(0x14161f,{roughness:.35});tubo([[1.5,1.85,1.6],[1.42,2.25,1.75],[1.2,2.5,1.75]],[.04,.04,.04],mi,d);pon(new T.CapsuleGeometry(.12,.2,8,20),mi,d,1.12,2.56,1.75).rotation.z=1;pon(new T.CylinderGeometry(.24,.27,.07,30),mi,d,1.5,1.88,1.6);
+  const pa=mat(0xffffff);for(let i=0;i<3;i++){const q=pon(new T.BoxGeometry(.85,.02,.6),pa,d,-1.15+i*.05,1.88+i*.022,1.85);q.rotation.y=.2-i*.12}
+  pon(new T.CylinderGeometry(.19,.16,.36,30),mat(0xd8262f,{roughness:.25}),d,-2.0,2.04,1.75);const as=pon(new T.TorusGeometry(.12,.03,10,24),mat(0xd8262f),d,-2.2,2.04,1.75)}
+function clase(){
+  plano(26,30,tabla(26,30,(x,w,h)=>{const g=x.createRadialGradient(w/2,h*.45,60,w/2,h*.5,w*.6);g.addColorStop(0,'#e8a65a');g.addColorStop(.4,'#b9692f');g.addColorStop(1,'#4b2413');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#0000000d';for(let i=0;i<16;i++)x.fillRect(i*w/8,0,w/16,h)}),0,5,-7);
+  pon(new RoundedBoxGeometry(5.5,4.7,.22,6,.1),mat(0x8a4d1f,{roughness:.5}),esc,0,6.1,-2.3);
+  plano(5.1,4.3,tabla(5.1,4.3,(x,w,h)=>{x.fillStyle='#145040';x.fillRect(0,0,w,h);let r=9;const az=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<60;i++){x.strokeStyle=`rgba(255,255,255,${.012+.02*az()})`;x.lineWidth=20+az()*60;x.beginPath();const y=az()*h;x.moveTo(az()*w,y);x.lineTo(az()*w,y+az()*120-60);x.stroke()}
+    x.strokeStyle='#ffffff66';x.fillStyle='#ffffff66';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(45,h*.52);x.lineTo(45,h*.78);x.lineTo(270,h*.78);x.stroke();x.beginPath();x.moveTo(62,h*.74);x.lineTo(115,h*.66);x.lineTo(155,h*.70);x.lineTo(245,h*.56);x.stroke();x.beginPath();x.moveTo(212,h*.56);x.lineTo(247,h*.555);x.lineTo(243,h*.595);x.stroke();x.font='900 120px Archivo';x.fillText('€',w-165,h*.64);x.font='900 80px Archivo';x.fillText('%',w-105,h*.76)}),0,6.1,-2.18);
+  pon(new RoundedBoxGeometry(5.6,.12,.5,4,.05),mat(0x74401a),esc,0,3.7,-2.0);for(const[x,c]of[[-2.1,0xffffff],[-1.75,0xffe27a],[2.0,0xffffff]])pon(new T.CylinderGeometry(.05,.05,.3,12),mat(c),esc,x,3.81,-1.9).rotation.z=Math.PI/2;
+  const d=new T.Group();d.position.y=.5;esc.add(d);pon(new RoundedBoxGeometry(6.4,.22,2,5,.07),mat(0xa8622c,{roughness:.4,clearcoat:.4}),d,0,1.0,1.7);pon(new RoundedBoxGeometry(5.9,2.4,1.6,5,.07),mat(0x7d441c),d,0,-.25,1.7);
+  [[0xd8262f,1.3],[0x1f55c4,1.15],[0x14935c,1.25]].forEach(([c,w],i)=>{const q=pon(new RoundedBoxGeometry(w,.22,.85,4,.05),mat(c),d,-1.95,1.22+i*.23,1.9);q.rotation.y=.15-i*.17;const h=pon(new T.BoxGeometry(w-.06,.15,.84),mat(0xf6efdd),d,-1.93,1.22+i*.23,1.93);h.rotation.y=q.rotation.y});
+  pon(bola(.27),mat(0xe0202a,{roughness:.2,clearcoat:1}),d,1.95,1.35,2.0,[1.05,.95,1.05]);tubo([[1.95,1.55,2],[1.99,1.75,2]],[.025,.02],mat(0x4a2a12),d);const hj=pon(bola(.12),mat(0x2f9e3f),d,2.09,1.72,2,[1.2,.35,.6]);hj.rotation.z=.4}
+function esculpir(f,min,max,paso){
+  const n=[0,1,2].map(i=>Math.ceil((max[i]-min[i])/paso)+1),id=(i,j,k)=>i+n[0]*(j+n[1]*k),v=new Float32Array(n[0]*n[1]*n[2]),en=(i,j,k)=>[min[0]+i*paso,min[1]+j*paso,min[2]+k*paso];
+  for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++)v[id(i,j,k)]=f(...en(i,j,k));
+  const vert=new Int32Array(v.length).fill(-1),P=[],I=[];
+  for(let k=0;k<n[2]-1;k++)for(let j=0;j<n[1]-1;j++)for(let i=0;i<n[0]-1;i++){let c=0,s=[0,0,0];
+    for(let a=0;a<8;a++)for(const e of[1,2,4]){if(a&e)continue;const b=a|e,A=[a&1,a>>1&1,a>>2],B=[b&1,b>>1&1,b>>2],va=v[id(i+A[0],j+A[1],k+A[2])],vb=v[id(i+B[0],j+B[1],k+B[2])];
+      if(va<0===vb<0)continue;const q=va/(va-vb);c++;for(let d=0;d<3;d++)s[d]+=A[d]+(B[d]-A[d])*q}
+    if(c){vert[id(i,j,k)]=P.length/3;const o=en(i,j,k);P.push(...o.map((x,d)=>x+paso*s[d]/c))}}
+  const cara=(a,b,c,d,g)=>g?I.push(a,b,c,a,c,d):I.push(a,c,b,a,d,c);
+  for(let k=1;k<n[2]-1;k++)for(let j=1;j<n[1]-1;j++)for(let i=1;i<n[0]-1;i++){const s=v[id(i,j,k)]<0;
+    if(s!==v[id(i+1,j,k)]<0)cara(vert[id(i,j-1,k-1)],vert[id(i,j,k-1)],vert[id(i,j,k)],vert[id(i,j-1,k)],s);
+    if(s!==v[id(i,j+1,k)]<0)cara(vert[id(i-1,j,k-1)],vert[id(i-1,j,k)],vert[id(i,j,k)],vert[id(i,j,k-1)],s);
+    if(s!==v[id(i,j,k+1)]<0)cara(vert[id(i-1,j-1,k)],vert[id(i,j-1,k)],vert[id(i,j,k)],vert[id(i-1,j,k)],s)}
+  const N=[],h=paso*.5;for(let i=0;i<P.length;i+=3){const[x,y,z]=[P[i],P[i+1],P[i+2]],g=new T.Vector3(f(x+h,y,z)-f(x-h,y,z),f(x,y+h,z)-f(x,y-h,z),f(x,y,z+h)-f(x,y,z-h)).normalize();N.push(g.x,g.y,g.z)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);return g}
+const cono=(x,y,z,[ax,ay,az,ra],[bx,by,bz,rb])=>{const dx=bx-ax,dy=by-ay,dz=bz-az,h=Math.min(1,Math.max(0,((x-ax)*dx+(y-ay)*dy+(z-az)*dz)/(dx*dx+dy*dy+dz*dz)));return Math.hypot(x-ax-h*dx,y-ay-h*dy,z-az-h*dz)-ra-(rb-ra)*h};
+const une=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
+const elip=(x,y,z,cx,cy,cz,a,b,c)=>{const p=(x-cx)/a,q=(y-cy)/b,s=(z-cz)/c,k=Math.hypot(p,q,s);return k*(k-1)/Math.max(1e-4,Math.hypot(p/a,q/b,s/c))};
+
+// ---- Toro fuerte ----
+const PIEL=0x6e3a1a;
+function toroFuerte(rol){
+  const p=new T.Group(),piel=mat(PIEL,{roughness:.5}),osc=mat(0x24120a),mor=mat(0x9a6a48,{roughness:.45}),malla=(f,a,b,m,pa,paso=.042)=>pon(esculpir(f,a,b,paso),m,pa);
+  const V=(x,y,w)=>Math.abs(x)-w*Math.max(0,(y-2.3)/1.5);
+  // pectoral: placa plana que nace en el hombro y solo marca el borde de abajo; con traje o chaleco casi no se nota
+  const pec=(q,y,z)=>{const u=q-.52,v=y-3.32-.16*u*u-.10*u,X=Math.abs(u)-.33,Y=Math.abs(v)-.22,Z=Math.abs(z-.42+.42*(y-3.0)+.34*u*u)-.08;return Math.hypot(Math.max(X,0),Math.max(Y,0),Math.max(Z,0))+Math.min(Math.max(X,Y,Z),0)-.16};
+  const tr=(x,y,z)=>{let d=elip(x,y,z,0,1.75,0,.74,.5,.54);d=une(d,elip(x,y,z,0,2.2,0,.80,.6,.53),.3);d=une(d,elip(x,y,z,0,3.08,-.04,1.14,.78,.66),.4);const q=Math.abs(x);
+    if(!rol)d=une(d,pec(q,y,z),.09);d=une(d,cono(q,y,z,[1.0,3.12,-.12,.36],[.56,2.05,-.04,.30]),.25);d=une(d,cono(q,y,z,[0,3.9,-.2,.42],[1.15,3.5,-.08,.32]),.25);
+    d=une(d,elip(q,y,z,.24,2.42,.46,.22,.17,.1),.1);d=une(d,elip(q,y,z,.24,2.1,.45,.21,.16,.1),.1);return d};
+  const lim_=[[-1.75,1.2,-1],[1.75,4.45,1.05]],traje=rol==='presentador',prof=rol==='profesor';
+  const tela=mat(traje?0x12296e:prof?0xf2f4fa:0x14161f,{roughness:.6});malla(tr,...lim_,tela,p);
+  malla((x,y,z)=>une(cono(x,y,z,[0,3.45,-.08,.6],[0,4.3,.12,.5]),elip(x,y,z,0,3.72,.12,.5,.4,.4),.2),[-.9,2.8,-.9],[.9,4.9,.9],piel,p);
+  if(traje||prof){
+    if(traje){malla((x,y,z)=>Math.max(tr(x,y,z)-.018,V(x,y,.42),.1-z,2.3-y),[-.8,2.2,0],[.8,4.2,1.1],mat(0xf6f8ff),p,.03);malla((x,y,z)=>Math.max(tr(x,y,z)-.05,V(x,y,.72),-V(x,y,.40),.1-z,2.3-y),[-1,2.2,0],[1,4.1,1.15],mat(0x1d3f9c,{roughness:.4}),p,.017)}
+    else malla((x,y,z)=>Math.max(tr(x,y,z)-.035,-V(x,y,.62),Math.abs(x)-1.02+.0*y,y-3.78),[-1.3,1.2,-1],[1.3,4.0,1.1],mat(0x174a3a,{roughness:.7}),p,.034);
+    const co=mat(traje?0xf2a90c:0xb3202b,{roughness:.35});malla((x,y,z)=>Math.max(tr(x,y,z)-.075,Math.abs(x)-(y>3.55?.11:.085+.11*(3.55-y)/1.1),.1-z,2.42-y+Math.abs(x)*.8,y-3.72),[-.4,2.2,0],[.4,3.9,1.2],co,p,.015);
+    pon(new RoundedBoxGeometry(.25,.21,.16,4,.06),co,p,0,3.66,.66);for(const s of[1,-1]){const k=new T.Shape();k.moveTo(0,0);k.lineTo(s*.42,.22);k.lineTo(s*.36,-.2);k.closePath();const q=pon(new T.ExtrudeGeometry(k,{depth:.04,bevelEnabled:true,bevelSize:.015,bevelThickness:.015}),mat(0xffffff),p,s*.06,3.72,.58);q.rotation.y=s*.5}
+  }else{const fl=new T.Shape();[[-.34,-.16],[-.12,.08],[.02,-.06],[.24,.2],[.12,.2],[.12,.3],[.4,.3],[.4,.02],[.32,.02],[.32,.12],[.02,-.2],[-.12,-.06],[-.28,-.24]].forEach(([x,y],i)=>i?fl.lineTo(x,y):fl.moveTo(x,y));pon(new T.ExtrudeGeometry(fl,{depth:.03,bevelEnabled:false}),oro,p,.56,3.2,.70,[.62,.62,1])}
+  const pan=mat(traje?0x0e1f57:prof?0x2a2f3d:0x2c3850);malla((x,y,z)=>{const q=Math.abs(x);let d=elip(x,y,z,0,1.5,0,.76,.42,.56);d=une(d,cono(q,y,z,[.42,1.4,.02,.5],[.52,.85,.05,.37]),.2);return une(d,cono(q,y,z,[.52,.85,.05,.37],[.54,.22,0,.27]),.15)},[-1.2,0,-.8],[1.2,2.0,.8],pan,p);
+  pon(new T.TorusGeometry(.73,.07,12,60),mat(0x17110c),p,0,1.66,0,[1,.74,1]).rotation.x=Math.PI/2;pon(new RoundedBoxGeometry(.26,.2,.08,3,.03),oro,p,0,1.66,.56);for(const s of[1,-1])pon(new RoundedBoxGeometry(.56,.3,.95,6,.13),mat(prof||traje?0x15100d:0xf4f4f4,{roughness:.3}),p,s*.56,.12,.16);
+  // brazos: hombro -> codo -> puño
+  const manga=traje?tela:piel,br=[1,-1].map(s=>{const h=new T.Group();h.position.set(s*1.36,3.38,-.04);p.add(h);
+    const bra=(x,y,z)=>{let d=cono(x,y,z,[0,-.2,0,.33],[0,-1.05,0,.25]);d=une(d,elip(x,y,z,0,-.58,.15,.32,.4,.3),.1);return une(d,elip(x,y,z,0,-.52,-.17,.32,.46,.26),.1)};
+    malla((x,y,z)=>{const d=une(elip(x,y,z,0,-.05,0,.5,.52,.5),bra(x,y,z)-.05,.15);return traje?d:Math.max(d,-.72-y)},[-.7,-1.5,-.7],[.7,.7,.7],tela,h,.034);
+    malla(bra,[-.6,-1.5,-.6],[.6,.4,.6],manga,h);
+    const c=new T.Group();c.position.set(0,-1.05,0);h.add(c);malla((x,y,z)=>{let d=cono(x,y,z,[0,0,0,.26],[0,-.3,.03,.32]);return une(d,cono(x,y,z,[0,-.3,.03,.32],[0,-.86,0,.19]),.12)},[-.5,-1.2,-.5],[.5,.4,.5],manga,c);
+    if(traje)pon(new T.CylinderGeometry(.215,.215,.1,30),mat(0xffffff),c,0,-.88,0);
+    malla((x,y,z)=>{let d=elip(x,y,z,0,-1.1,.02,.27,.25,.26);for(let i=0;i<4;i++)d=une(d,cono(x,y,z,[-.2+i*.133,-1.12,.2,.085],[-.2+i*.133,-1.27,.12,.085]),.04);return une(d,cono(x,y,z,[-s*.26,-1.0,.08,.09],[-s*.1,-1.12,.3,.085]),.05)},[-.5,-1.55,-.45],[.5,-.75,.6],piel,c,.03);
+    if(!traje){pon(new T.CylinderGeometry(.235,.225,.15,30),prof?mat(0x15100d):oro,c,0,-.82,0)}return{h,c,s}});
+  if(prof){const v=pon(new T.CylinderGeometry(.03,.045,1.9,12),mat(0xc98a45),br[0].c,0,-1.12,1.0);v.rotation.x=Math.PI/2;pon(bola(.06),mat(0xe23b3b),br[0].c,0,-1.12,1.95)}
+  // cabeza
+  const h=new T.Group();h.position.set(0,4.55,.18);p.add(h);const ca=(x,y,z)=>{const q=Math.abs(x);let d=elip(x,y,z,0,.25,-.05,.66,.62,.64);d=une(d,elip(q,y,z,.38,-.12,.18,.32,.42,.44),.2);d=une(d,cono(x,y,z,[0,-.04,.4,.42],[0,-.13,.95,.33]),.22);d=une(d,cono(q,y,z,[.1,.40,.66,.10],[.54,.60,.40,.12]),.1);return une(d,cono(q,y,z,[.17,.03,.8,.12],[.2,-.05,1.05,.11]),.12)};
+  malla((x,y,z)=>Math.max(ca(x,y,z),-Math.max(y+.27+.10*Math.max(0,z-.45),.5-z,Math.abs(x)-.34)),[-1,-.85,-.95],[1,1.1,1.5],piel,h,.034);
+  malla((x,y,z)=>{const q=Math.abs(x);let d=elip(x,y,z,0,-.1,1.08,.37,.225,.24);d=une(d,elip(q,y,z,.2,-.05,1.18,.17,.15,.15),.08);return Math.max(d,.06-Math.hypot((q-.21)*.8,y+.05,(z-1.36)*.7))},[-.6,-.5,.7],[.6,.3,1.5],mor,h,.024);
+  for(const s of[1,-1])pon(bola(.055),osc,h,s*.21,-.05,1.31,[1.1,.75,.5]);
+  const an=pon(new T.TorusGeometry(.088,.022,14,40),oro,h,0,-.175,1.325);an.rotation.x=.15;
+  const q=new T.Group();q.position.set(0,-.25,.1);h.add(q);const dentro=pon(new T.SphereGeometry(1,30,20),new T.MeshStandardMaterial({color:0x3d0c10,roughness:.7}),h,0,-.36,.72,[.27,.12,.42]);dentro.castShadow=false;
+  malla((x,y,z)=>{let d=cono(x,y,z,[0,-.16,.12,.33],[0,-.2,.78,.255]);d=une(d,elip(x,y,z,0,-.27,.86,.23,.17,.18),.1);return Math.max(d,y+.07+.02*z)},[-.6,-.75,-.4],[.6,.2,1.3],mor,q,.028);
+  const le=pon(bola(1),new T.MeshStandardMaterial({color:0xd8505f,roughness:.45}),q,0,-.09,.72,[.17,.05,.27]);const di=pon(new RoundedBoxGeometry(.34,.075,.1,3,.03),blanco,h,0,-.335,1.02);const di2=pon(new RoundedBoxGeometry(.28,.06,.08,3,.025),blanco,q,0,-.075,.93);
+  for(const s of[1,-1]){tubo([[s*.42,.55,-.05],[s*.95,.68,-.02],[s*1.32,.95,.12],[s*1.36,1.42,.3]],[.24,.22,.15,.02],mat(0xeadbbd,{roughness:.3,clearcoat:.5}),h);pon(new T.TorusGeometry(.235,.05,12,30),oro,h,s*.66,.62,-.04).rotation.y=Math.PI/2-s*.2;
+    const e=new T.Group();e.position.set(s*.62,.22,-.12);e.rotation.z=s*-.25;h.add(e);pon(bola(.3),piel,e,s*.26,0,0,[1.25,.5,.35]);pon(bola(.2),mat(0xc58a78),e,s*.28,-.01,.07,[1.25,.5,.3]);h['or'+s]=e}
+  malla((x,y,z)=>{let d=9;for(const[a,b,c1,r1,a2,b2,c2]of[[0,.8,.1,.2,0,.62,.6],[-.2,.8,.1,.18,-.2,.62,.52],[.2,.8,.1,.18,.2,.62,.52],[-.1,.78,.2,.17,-.06,.5,.68],[.12,.78,.2,.17,.1,.52,.66]])d=une(d,cono(x,y,z,[a,b,c1,r1],[a2,b2,c2,.06]),.07);return d},[-.6,.3,-.3],[.6,1.15,.9],osc,h,.028);
+  const pp=mat(new T.Color(PIEL).multiplyScalar(.75)),ojos=[1,-1].map(s=>{const o=ojo(h,s*.32,.27,.60,.2,0xb5721a,pp);o.fuerte=1;o.g.rotation.y=s*.22;return o}),cej=[1,-1].map(s=>{const k=pon(new T.CapsuleGeometry(.055,.32,8,16),osc,h,s*.34,.49,.74);return[k,s]});
+  if(prof){const g=mat(0x101218,{roughness:.2});for(const s of[1,-1]){const m=pon(new T.TorusGeometry(.215,.026,12,4),g,h,s*.33,.27,.84,[1.2,.98,1]);m.rotation.z=0;m.geometry.rotateZ(Math.PI/4)}tubo([[-.09,.29,.85],[0,.32,.87],[.09,.29,.85]],[.024,.024,.024],g,h)}
+  const boca=o=>{q.rotation.x=.42*o;q.position.y=-.25-.05*o;dentro.scale.y=.10+.12*o;dentro.position.y=-.36-.06*o;di.visible=o>.08;di2.visible=le.visible=o>.08};
+  const pose=(e,t)=>{const o=e.o||0,[u,w]=e.brazo||[0,0],mez=(a,b,k)=>a+(b-a)*k;br.forEach(({h,c,s},i)=>{const k=i?w:u,f=e.flex||0,r=.03*Math.sin(t*2+i);
+      const des=prof&&!i?[-.35,.6,0,-1.05,.55]:[-.75,.35,0,-1.25,.35]; // [hombro x, z, y, codo x, codo z]
+      h.rotation.set(mez(mez(-.28,des[0],k),0,f)-.06*o*(k>.2),0,s*mez(mez(.2,des[1],k),1.42,f)+s*r);c.rotation.set(mez(mez(-.75,des[3],k)+.08*Math.sin(t*7)*(k>.3),0,f),0,s*mez(mez(-.25,des[4],k),1.95,f))})};
+  return{p,h,ojos,cej,boca,pose,fuerte:1}}
+
+const P={
+ fuerte(){plano(26,30,tabla(26,30,(x,w,h)=>{const g=x.createRadialGradient(w/2,h*.5,40,w/2,h*.5,w*.5);g.addColorStop(0,'#ffd060');g.addColorStop(.35,'#f09a18');g.addColorStop(1,'#7a2c06');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#ffffff14';for(let i=0;i<18;i++){x.beginPath();x.moveTo(w/2,h*.5);x.arc(w/2,h*.5,w*2,i*TAU/18,(i+.5)*TAU/18);x.fill()}}),0,5,-7);pon(new T.CylinderGeometry(2.6,2.8,.5,96),mat(0x14161f,{roughness:.3,clearcoat:.8}),esc,0,.88,0);pon(new T.TorusGeometry(2.6,.05,12,96),oro,esc,0,1.13,0).rotation.x=Math.PI/2;return toroFuerte('')},fuerte_presentador(){estudio();return toroFuerte('presentador')},fuerte_profesor(){clase();return toroFuerte('profesor')},
+ // Torito con traje y corbata
+ torito(prof){const p=new T.Group(),azul=mat(prof?0x5b3a22:0x142d78),o={piel:0xa04e1a,hocico:0xe9b981,pelo:0x45200c,iris:0x5a3413,ropa:azul,pantalon:mat(prof?0x39404f:0x101f55)};cuerpoToro(p,o);
+  const cam_=pon(bola(.95),mat(prof?0x1d7a55:0xf4f6fb),p,0,1.36,.055,[.5,.93,.83]);const co=mat(prof?0xc8202c:0xf2a90c,{roughness:.35});if(prof)for(const s of[1,-1]){const w=pon(new T.ConeGeometry(.2,.36,20),co,p,s*.24,1.99,.8);w.rotation.z=s*Math.PI/2;w.scale.z=.5}else{const g=new T.Shape();g.moveTo(-.1,0);g.lineTo(.1,0);g.lineTo(.2,-.75);g.lineTo(0,-.95);g.lineTo(-.2,-.75);g.closePath();const t=pon(new T.ExtrudeGeometry(g,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.02}),co,p,0,1.92,.76);t.rotation.x=-.05}if(!prof)pon(bola(.14),co,p,0,1.98,.78,[1.1,.8,.6]);else pon(bola(.1),co,p,0,1.99,.84);
+  for(const s of[1,-1]){const l=new T.Shape();l.moveTo(0,0);l.lineTo(s*.42,-.05);l.lineTo(s*.5,-.4);l.lineTo(s*.06,-.95);l.closePath();const q=pon(new T.ExtrudeGeometry(l,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.02}),mat(prof?0x7a5232:0x2148a8),p,s*.16,2.0,.68);q.rotation.y=s*.3;q.rotation.x=-.06}
+  const b=[1,-1].map(s=>brazo(p,s,azul,mat(0x3a2418,{roughness:.35}),.86,1.86)),c=cabezaToro(p,o);if(prof){const g=mat(0x15171f,{roughness:.2});for(const s of[1,-1])pon(new T.TorusGeometry(.43,.05,16,56),g,c.h,s*.46,.33,1.17,[1,1.02,1]);tubo([[-.06,.36,1.2],[0,.4,1.22],[.06,.36,1.2]],[.045,.045,.045],g,c.h);
+   const v=pon(new T.CylinderGeometry(.035,.05,1.9,12),mat(0xc98a45),b[0],.1,-1.55,.5);v.rotation.x=-.12;pon(bola(.07),mat(0xe23b3b),b[0],.1,-2.6,.62)}return{p,b,...c}},
+ presentador(){const k=P.torito();estudio();return k},
+ profesor(){const k=P.torito(1);clase(k);return k}};
+await document.fonts.load('900 40px Archivo');const k=P[Q]();k.p.position.z=-.3;const F=k.fuerte;esc.add(k.p);const y0=k.h.position.y,s0=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+// e: {t, o:abertura 0-1, a:anchura -1..1, brazo:[der,izq] 0-1, ceja 0-1, mira [x,y], giro}
+// El decorado no se mueve: se pinta una vez (con la sombra del toro) y luego solo hace de máscara de profundidad.
+function fijarDecorado(){const quieto=[];esc.traverse(o=>{if(o.isMesh&&!deToro(o))quieto.push(o)});const suyos=new Map();k.p.traverse(o=>{if(o.isMesh)suyos.set(o,o.material)});
+  const nada=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});suyos.forEach((m,o)=>o.material=nada);r.render(esc,cam);const l=document.createElement('canvas');l.width=W;l.height=H;l.getContext('2d').drawImage(r.domElement,0,0);
+  suyos.forEach((m,o)=>o.material=m);const f=new T.CanvasTexture(l);f.colorSpace=T.SRGBColorSpace;f.generateMipmaps=false;f.minFilter=T.LinearFilter;esc.background=f;const mascara=new T.MeshBasicMaterial({colorWrite:false});
+  for(const o of quieto){if(o.material.transparent){o.visible=false;continue}o.material=mascara;o.castShadow=o.receiveShadow=false;o.renderOrder=-1}}
+const deToro=o=>{for(;o;o=o.parent)if(o===k.p)return true;return false};
+window.cuadro=e=>{const t=e.t,o=e.o||0,g=e.giro||0,pa=t%3.4,ci=pa<.16?Math.sin(pa/.16*Math.PI):0;
+  k.p.position.y=(F?(Q==='fuerte'?1.2:-.55):Q==='profesor'?.58:.72)+.04*Math.abs(Math.sin(t*3.1))+.03*o;k.p.rotation.y=g*.6+.05*Math.sin(t*1.3);k.p.rotation.z=.018*Math.sin(t*1.9);if(!F)k.p.scale.set(.92-.011*Math.sin(t*6.2),.92+.011*Math.sin(t*6.2),.92);
+  k.h.position.y=y0+.03*o+.02*Math.sin(t*2.3);k.h.rotation.set(.05*Math.sin(t*2.1)-.07*o,g*.7+.09*Math.sin(t*.9),.05*Math.sin(t*1.7));for(const s of[1,-1])if(k.h['or'+s])k.h['or'+s].rotation.z=s*(-.28+.16*Math.sin(t*4+s)*(.3+o));
+  k.boca(o,e.a||0);const m=e.mira||[0,0];for(const q of k.ojos){q.pu.position.set(m[0]*.09,m[1]*.09,0);q.pa.rotation.x=(q.fuerte?-.70:-1.25)+(q.fuerte?1.28:1.75)*ci+.25*(1-(e.ceja||0))*.4;}
+  for(const[c,s]of k.cej){c.position.y+=0;c.userData.y??=c.position.y;c.position.y=c.userData.y+(F?.05:.14)*(e.ceja||0)-(F?.03:.1)*ci;c.rotation.z=Math.PI/2+s*(F?.21-.2*(e.ceja||0):-.12-.22*(e.ceja||0))}
+  if(F)k.pose(e,t);else k.b.forEach((b,i)=>{const s=i?-1:1,u=(e.brazo||[0,0])[i];b.rotation.set(-.25*u-.12*o+.05*Math.sin(t*2+i),0,s*(.22+2.05*u+.07*Math.sin(t*2.7+i*2)+(u>.3?.05*Math.sin(t*6):0)))});
+  r.render(esc,cam);return r.domElement.toDataURL('image/jpeg',.92)};cuadro({t:0});fijarDecorado();window.listo=true;
+</script>

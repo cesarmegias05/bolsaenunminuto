@@ -11,6 +11,7 @@ from pathlib import Path
 
 from escena import crear_grupos, escenas_de
 from historias import fecha_corta, pintar
+from personaje import con_personaje
 from recoger import sin_cierres_nuevos, ultima_sesion
 from reel import COLA, montar, voz_y_tiempos
 from terminos import TERMINOS, cierre, dato, imagen, libre
@@ -112,7 +113,7 @@ def video_de(hoy: date):
     if hoy.weekday() in (6, 0):
         n = (hoy - INICIO_TERMINOS).days // 7 * 2 + (hoy.weekday() == 0)   # dos por semana
         t = TERMINOS[n % len(TERMINOS)]
-        v = {**t, "etiqueta": "¿LO SABÍAS?", "descripcion": f"{t['titulo']}\n\n{t['resumen']}", "hashtags": ETIQUETAS_TERMINO}
+        v = {**t, "etiqueta": "¿LO SABÍAS?", "personaje": "profesor", "descripcion": f"{t['titulo']}\n\n{t['resumen']}", "hashtags": ETIQUETAS_TERMINO}
     else:
         v = {"etiqueta": "¿LO SABÍAS?", "hashtags": ETIQUETAS,
              **{12: NAVIDAD, 1: ANO_NUEVO}.get(ultima_sesion(hoy).month, VIERNES_SANTO)}
@@ -133,6 +134,8 @@ def main():
     voz, palabras = voz_y_tiempos(" ".join(frase for frase, _ in v["partes"]), carpeta)
     total = round(palabras[-1]["fin"] + COLA, 2)
     escenas = escenas_de(v["partes"], palabras, total)
+    if v.get("personaje"):
+        escenas = con_personaje(escenas, v["personaje"])
     montar({"dur": total, "fecha": fecha_corta(hoy), "etiqueta": v["etiqueta"], "titulo": v["titulo"], "clave": v["clave"],
             "pregunta": v["pregunta"],
             "escenas": escenas, "grupos": crear_grupos(palabras, escenas)}, voz, carpeta)
