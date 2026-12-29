@@ -37,10 +37,12 @@ jobs:
         id: datos
         run: |
           python recoger.py
+          # datos y guion corregidos a mano para hoy, si los hay (AAAA-MM-DD.json y AAAA-MM-DD-guion.json)
+          cp "correcciones/$(date +%F)"*.json datos/ 2>/dev/null || true
           if [ -f "datos/$(date +%F).json" ]; then echo "hay=si" >> "$GITHUB_OUTPUT"; fi
       - name: Escribir guion
         if: steps.datos.outputs.hay
-        run: python guion.py
+        run: if [ ! -f "correcciones/$(date +%F)-guion.json" ]; then python guion.py; fi
       - name: Generar historias y reel
         if: steps.datos.outputs.hay
         run: |
@@ -61,7 +63,6 @@ jobs:
   # Deja el reel y su texto en una "release" pública del día. De ahí los coge la tarea que los sube a TikTok a las 8:00.
   tiktok:
     needs: generar
-    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -78,6 +79,7 @@ jobs:
         run: |
           jq -er .descripcion "datos/$HOY-guion.json" > descripcion.txt
           if gh release view "contenido-$HOY" >/dev/null 2>&1; then   # la dejó un intento anterior
+            gh release edit "contenido-$HOY" --notes-file descripcion.txt
             gh release upload "contenido-$HOY" "salida/$HOY/reel.mp4" --clobber
           else
             gh release create "contenido-$HOY" "salida/$HOY/reel.mp4" --title "Contenido $HOY" --notes-file descripcion.txt
@@ -108,10 +110,13 @@ jobs:
         run: mkdir -p publico && cp salida/$HOY/*.jpg salida/$HOY/reel.mp4 publico/
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}   # cada intento, el suyo: con dos iguales GitHub no publica
           path: publico
       - name: Subir a GitHub Pages
         id: pages
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - name: Esperar a las 8:00 (hora de Madrid)
         if: github.event_name == 'schedule'
         run: |

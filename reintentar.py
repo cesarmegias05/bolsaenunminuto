@@ -31,6 +31,13 @@ def ultima_de(flujo, dia):
             return run
 
 
+def corregida_a_mano(flujo, run):
+    """True si después se lanzó a mano y salió bien: repetir la de la mañana publicaría dos veces."""
+    manual = gh(f"repos/{REPO}/actions/workflows/{flujo}/runs?event=workflow_dispatch&per_page=1")["workflow_runs"]
+    return bool(manual) and manual[0]["created_at"] > run["created_at"] and (
+        manual[0]["status"] != "completed" or manual[0]["conclusion"] == "success")
+
+
 def main():
     inicio, dia, relanzadas = time.time(), datetime.now(MADRID).date(), set()
     while time.time() - inicio < LIMITE and datetime.now(MADRID).date() == dia:
@@ -38,7 +45,7 @@ def main():
         for flujo in FLUJOS:
             try:
                 run = ultima_de(flujo, dia)
-                if not run:
+                if not run or corregida_a_mano(flujo, run):
                     continue
                 if run["status"] != "completed":
                     pendiente |= run["id"] in relanzadas
