@@ -30,7 +30,8 @@ Reglas:
 - Escribe las cifras con números y símbolos, tal como están en los datos ("0,42%", "S&P 500", "IBEX 35", "7.318 puntos"),
   nunca con letras. No redondees los porcentajes.
 - No satures de números: para cada mercado, su variación en %. Di niveles o precios solo una o dos veces en todo el guion
-  y sin decimales ("casi 90 dólares").
+  y sin decimales, y que quede claro que es el precio y no lo que se mueve ("baja hasta casi 90 dólares", nunca
+  "baja casi 90 dólares").
 - El gancho y el titulo_reel tratan de la misma noticia y tienen que ser ciertos con los datos: no digas que algo hunde,
   sacude o arrastra a los mercados si otros suben o si los titulares no lo cuentan.
 - Escribe para alguien que no sabe nada de bolsa. Ni el gancho ni el titulo_reel llevan jerga ni anglicismos ("rally",
@@ -46,6 +47,7 @@ Reglas:
      solo si los titulares dicen la causa; si no, pregunta otra cosa que los datos sí respondan ("¿Qué bolsa subió
      más ayer?"). Tiene que entenderse sola que va de la bolsa: nombra la bolsa, el petróleo, el oro... y evita frases con
      doble sentido ("las compras navideñas" suena a regalos). Tampoco preguntes por el futuro ("¿Subirá la bolsa?"): eso queda para el CIERRE.
+     Nunca va del dólar, el euro u otras divisas: se mueven muy poco y la flecha del Euro/Dólar confunde.
   2. RESPUESTA (primera frase de "guion_reel", máx. 14 palabras): contesta al gancho con UN solo mercado, por su nombre, y su
      variación exacta ("El Nasdaq se deja un 1,14% por las tecnológicas."). La causa completa puede ir en la frase siguiente.
      No repitas el gancho dentro de "guion_reel".
@@ -123,6 +125,7 @@ def generar(cliente, contenido, instrucciones=INSTRUCCIONES):
 
 JERGA = re.compile(r"\b(rall(y|ies)|bull|bear|alcistas?|bajistas?|volatilidad|semiconductor(es)?|futuros|commodit(y|ies)"
                    r"|yields?|spreads?|selloff|sell-off|hawkish|dovish|tapering|bps)\b", re.I)
+DIVISAS = re.compile(r"\b(d[oó]lar|euro|yen|libra|divisas?)\b", re.I)
 PREGUNTA_SEGURA = "¿Mañana la bolsa sube o baja?"
 GANCHO_SEGURO = "¿Subieron o bajaron las bolsas?"   # el resumen siempre lo contesta
 
@@ -131,7 +134,7 @@ def revisar_gancho(guion):
     """El gancho tiene que ser una sola pregunta corta y sin jerga: es lo primero que se oye y ocupa toda la pantalla."""
     gancho = " ".join(str(guion.get("gancho") or "").split())
     if not re.fullmatch(r"¿[^?!.…]+\?", gancho) or len(gancho.split()) < 3 or len(gancho) > 55 \
-            or JERGA.search(gancho):
+            or JERGA.search(gancho) or DIVISAS.search(gancho):
         print(f"Aviso: gancho no válido ({gancho!r}), uso el de reserva")
         gancho = GANCHO_SEGURO
     guion["gancho"] = gancho

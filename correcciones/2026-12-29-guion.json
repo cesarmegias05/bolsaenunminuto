@@ -1,0 +1,30 @@
+{
+  "titulo_reel": "¿QUÉ FRENÓ A WALL STREET?",
+  "palabra_clave": "FRENÓ",
+  "gancho": "¿Qué frenó ayer a Wall Street?",
+  "guion_reel": "El Nasdaq se dejó un 0,38% por culpa de los chips. Una ley aprobada por el Congreso de Estados Unidos para limitar la venta de chips avanzados a China preocupa a las tecnológicas. El S&P 500, que reúne a 500 grandes empresas, bajó un 0,16%, y el Dow Jones, un 0,11%. El ataque de Estados Unidos contra Cuba apenas movió las bolsas, aunque sí cayeron las empresas de cruceros. En Europa, el día fue mejor: el DAX alemán subió un 0,57% y el IBEX 35 se quedó casi igual, con un 0,03% más. El oro, que muchos compran cuando hay miedo, bajó un 1,06%. Esta mañana, el Nikkei japonés ha subido un 1,35%. Y quedan solo tres sesiones de bolsa, contando la de hoy, para terminar el año. ¿Hoy Wall Street sube o baja? Te leo en comentarios.",
+  "pregunta": "¿Hoy Wall Street sube o baja?",
+  "descripcion": "¿Qué frenó ayer a Wall Street? El Nasdaq se dejó un 0,38%: una ley aprobada por el Congreso de Estados Unidos para limitar la venta de chips avanzados a China preocupa a las tecnológicas. En Europa, el DAX subió un 0,57% y el IBEX 35 se quedó casi igual. ¿Hoy Wall Street sube o baja? Te leo en comentarios. Contenido informativo, no es asesoramiento financiero. #bolsa #wallstreet #ibex35 #inversion #finanzas",
+  "historias": [
+    {
+      "titular": "Los chips frenan a Wall Street",
+      "texto": "El Nasdaq bajó un 0,38% el lunes. Preocupa una ley para limitar la venta de chips avanzados a China.",
+      "mercado": "Nasdaq"
+    },
+    {
+      "titular": "Cuba apenas mueve la bolsa",
+      "texto": "El S&P 500 cedió un 0,16% tras el ataque de Estados Unidos. Las empresas de cruceros sí cayeron con más fuerza.",
+      "mercado": "S&P 500"
+    },
+    {
+      "titular": "Alemania sube y el IBEX aguanta",
+      "texto": "El DAX ganó un 0,57% el lunes. El IBEX 35 se quedó casi igual, con un 0,03% más.",
+      "mercado": "DAX"
+    },
+    {
+      "titular": "Japón rebota esta mañana",
+      "texto": "El Nikkei sube un 1,35% y recupera parte de lo perdido en los últimos días.",
+      "mercado": "Nikkei 225"
+    }
+  ]
+}

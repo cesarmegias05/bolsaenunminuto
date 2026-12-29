@@ -14,9 +14,22 @@ from config import FEEDS, HORAS_NOTICIAS, MERCADOS, NOTICIAS_POR_FUENTE
 OCCIDENTE = {"^GSPC", "^IXIC", "^DJI", "^STOXX50E", "^IBEX", "^GDAXI"}
 
 
+def cierres_por_horas(ticker):
+    """Divisas y futuros {AAAA-MM-DD: precio}: aquí el cierre diario de Yahoo engaña. En las divisas casi repite la
+    apertura, y en los futuros puede ser de otro contrato (29-dic-2026: euro -0,28% y Brent -1,75%, los dos falsos)."""
+    horas = ticker.history(period="7d", interval="1h", auto_adjust=False)["Close"].dropna()
+    futuro = ticker.ticker.endswith("=F")
+    hoy = max(horas.index).date()
+    # el domingo no es sesión, y lo que se negocia desde las 18:00 de Nueva York ya es de la sesión siguiente
+    return {f.strftime("%Y-%m-%d"): float(v) for f, v in horas.items()
+            if f.weekday() < 5 and (f.date() == hoy or not futuro or f.hour < 17)}
+
+
 def cierres(simbolo):
     """Cierres por día {AAAA-MM-DD: precio}. Yahoo deja a veces una sesión vacía durante horas: esos huecos se rellenan."""
     ticker = yf.Ticker(simbolo)
+    if simbolo.endswith(("=X", "=F")):
+        return cierres_por_horas(ticker)
     diario = ticker.history(period="7d", auto_adjust=False)["Close"].dropna()
     ultimo = ticker.history_metadata   # último precio oficial y su hora
     por_dia = {f.strftime("%Y-%m-%d"): float(v) for f, v in diario.items()}
