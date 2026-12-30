@@ -107,7 +107,7 @@ def main():
         escenas[k]["fin"] = ini
         escenas[k + 1:k + 1] = escenas_de(partes, palabras[i:j], fin, desde=True)
     else:
-        escenas = crear_escenas(palabras, datos["mercados"], clave_gancho(guion), total)
+        escenas = crear_escenas(palabras, datos["mercados"], clave_gancho(guion), total, guion.get("dinero"))
     if pregunta := guion.get("pregunta"):
         escenas[-1].update(titulo=pregunta, clave="-")   # la última es siempre la de cierre
     dia = (datetime.strptime(hoy, "%Y-%m-%d") - INICIO_SERIE).days + 1

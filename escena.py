@@ -2,6 +2,8 @@
 import re
 import unicodedata
 
+from dinero import euros
+
 # palabra que se dice -> índice que se enseña
 ALIAS = {r"bitcoin": "Bitcoin", r"oro": "Oro", r"brent|petroleo|crudo": "Petróleo Brent", r"ibex": "IBEX 35",
          r"dax": "DAX", r"nikkei": "Nikkei 225", r"hang seng": "Hang Seng", r"nasdaq": "Nasdaq",
@@ -110,21 +112,37 @@ def fondo_gancho(gancho, respuesta, alias, por_nombre):
     return "toro" if por_nombre[citados[0]]["variacion_pct"] >= 0 else "oso"
 
 
-def crear_escenas(palabras, mercados, clave, total):
-    """La primera frase es siempre el gancho; la segunda, su respuesta."""
+def _de_dinero(fs, dinero, por_nombre):
+    """Arranque con los 10.000 euros: el contador que baja o sube y, en la segunda frase, la otra cifra sin decir dónde."""
+    m, otro = por_nombre[dinero["mercado"]], por_nombre[dinero["otro"]]
+    return [{"tipo": "dinero", "ini": 0.0, "fondo": "maletin", "m": m, "dia": dinero["dia"], "euros": euros(m),
+             "golpe": fs[0][-1]["ini"]},
+            {"tipo": "reto", "ini": fs[1][0]["ini"] - 0.12, "fondo": "cohete" if otro["variacion_pct"] > 0 else "termometro",
+             "m": otro, "euros": euros(otro)}]
+
+
+def crear_escenas(palabras, mercados, clave, total, dinero=None):
+    """La primera frase es siempre el gancho; la segunda, su respuesta. Con `dinero`, las dos primeras son de dinero.py."""
     por_nombre = {m["nombre"]: m for m in mercados}
     alias = {k: v for k, v in ALIAS.items() if v in por_nombre}
     fs = frases(palabras)
     gancho = " ".join(w["t"] for w in fs[0])
     esc = [{"tipo": "gancho", "ini": 0.0, "fondo": fondo_gancho(gancho, fs[1:2], alias, por_nombre), "titulo": gancho, "clave": clave,
             "tiempos": [w["ini"] for w in fs[0]]}]
+    if dinero:
+        esc = _de_dinero(fs, dinero, por_nombre)
+    primera = len(esc)
     fondo = "velas"
-    for i, f in enumerate(fs[1:], 1):
+    for i, f in enumerate(fs[primera:], primera):
         ini = f[0]["ini"] - 0.12
         ultima = i == len(fs) - 1
         texto = " ".join(w["t"] for w in f)
         if ultima and len(f) <= 8 and "?" not in texto:     # "Te leo en comentarios"
             esc.append({"tipo": "fin", "ini": ini, "fondo": "velas"})
+            continue
+        if dinero and i == len(fs) - 3:                       # el desenlace: dónde estaba la otra cifra
+            m = por_nombre[dinero["otro"]]
+            esc.append({"tipo": "golpe", "ini": ini, "fondo": FONDO[m["nombre"]], "m": {**m, "nombre": dinero["sitio"]}, "cifra": True, "euros": euros(m)})
             continue
         if "¿" in texto:
             fondo = "velas"
@@ -145,12 +163,13 @@ def crear_escenas(palabras, mercados, clave, total):
             if pct:
                 esc.append({"tipo": "cifra", "ini": f[pct[0]]["ini"] - 0.1, "fondo": fondo, "cifra": pct[1]})
             continue
-        if i == 1 and (golpes := _golpes(f, marcas, por_nombre, ini)):
+        if i == primera and (golpes := _golpes(f, marcas, por_nombre, ini)):
             esc += golpes
             fondo = esc[-1]["fondo"]
             continue
         if regiones and regiones[0][0] < marcas[0][0]:
-            ms = [por_nombre[n] for n in INDICES[region] if n in por_nombre]
+            ms = [por_nombre[n] for n in INDICES[region] if n in por_nombre
+                  and not (dinero and n == dinero["otro"])]           # el desenlace no se adelanta
             esc.append({"tipo": "tablero" if ms else "libre", "ini": ini, "fondo": fondo, "ms": ms})
         elif marcas[0][0] > 0:                               # frase que empieza sin mercado: se adelanta el primero
             marcas[0] = (0, *marcas[0][1:])
@@ -164,7 +183,7 @@ def crear_escenas(palabras, mercados, clave, total):
     limpias = []                                             # quita escenas que apenas se verían
     for a, b in zip(esc, esc[1:] + [None]):
         a["fin"] = b["ini"] if b else total
-        if a["fin"] - a["ini"] >= MIN_ESCENA or a["tipo"] in ("gancho", "fin"):
+        if a["fin"] - a["ini"] >= MIN_ESCENA or a["tipo"] in ("gancho", "dinero", "fin"):
             limpias.append(a)
         elif limpias:
             limpias[-1]["fin"] = a["fin"]
