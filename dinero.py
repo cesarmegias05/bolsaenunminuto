@@ -42,5 +42,5 @@ def arranque(mercados, hoy):
         "gancho": f"Con {_num(EUROS)} euros en el {m['nombre']}, {dia} {'perdiste' if gana else 'ganaste'} {_num(euros(m))}.",
         "reto": f"{'En otro país' if pais else 'Con otra cosa'} habrías {'ganado' if gana else 'perdido'} {n}: al final te digo cuál.",
         "desenlace": f"¿Y dónde estaban esos {n} euros? " + (f"En {pais}: su bolsa {pct}." if pais else f"En {COSAS[otro['nombre']]}, que {pct}."),
-        "mercado": m["nombre"], "otro": otro["nombre"], "dia": dia,
+        "mercado": m["nombre"], "otro": otro["nombre"], "sitio": pais or otro["nombre"], "dia": dia,
     }
