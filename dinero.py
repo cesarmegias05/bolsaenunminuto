@@ -26,7 +26,7 @@ def _pct(m):
 
 def arranque(mercados, hoy):
     """Gancho, reto y desenlace, o None si ayer no se movió nada lo suficiente."""
-    ayer = {m["nombre"]: m for m in mercados if m["nombre"] in INDICES}
+    ayer = {m["nombre"]: m for m in mercados if m["nombre"] in INDICES and m["fecha"] < hoy}   # sesión ya cerrada
     if not ayer:
         return None
     m = max(ayer.values(), key=lambda m: abs(m["variacion_pct"]))
