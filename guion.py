@@ -10,6 +10,7 @@ from pathlib import Path
 from google import genai
 from google.genai import errors, types
 
+import dinero
 import pildoras
 
 MODELO = os.environ.get("GEMINI_MODEL", "")
@@ -142,7 +143,7 @@ def revisar_gancho(guion):
     return guion
 
 
-def revisar_pregunta(guion):
+def revisar_pregunta(guion, desenlace=""):
     """La pregunta final se contesta con una palabra: también sale en pantalla y es el primer comentario."""
     pregunta = " ".join(str(guion.get("pregunta") or "").split())
     if not re.fullmatch(r"¿[^¿?!.…]+\?", pregunta) or len(pregunta) > 48 or not re.search(r"\b[ou]\b", pregunta) \
@@ -152,7 +153,7 @@ def revisar_pregunta(guion):
     guion["pregunta"] = pregunta
     cuerpo = re.sub(r"\s*Te leo en (los )?comentarios\W*$", "", guion["guion_reel"])   # por si ha escrito el cierre
     cuerpo = re.sub(r"\s*¿[^¿?]*\?\s*$", "", cuerpo)
-    guion["guion_reel"] = f"{cuerpo} {pregunta} Te leo en comentarios."
+    guion["guion_reel"] = " ".join(filter(None, [cuerpo, desenlace, pregunta, "Te leo en comentarios."]))
     return guion
 
 
@@ -206,11 +207,19 @@ def main():
     instrucciones = INSTRUCCIONES
     if pildoras.ACTIVA:   # deja sitio a la curiosidad, que añade reel.py
         instrucciones = instrucciones.replace("50-55 segundos: entre 115 y 140 palabras", "42-46 segundos: entre 95 y 115 palabras")
+    if a := dinero.arranque(datos["mercados"], hoy):   # Gemini no ve el mercado del desenlace: es la sorpresa
+        print("Arranque:", a["gancho"], a["reto"])
+        instrucciones = dinero.instrucciones(instrucciones, a)
+        datos = {**datos, "mercados": [m for m in datos["mercados"] if m["nombre"] != a["otro"]]}
     guion = generar(cliente, json.dumps({"hoy_es": hoy_es, **datos}, ensure_ascii=False), instrucciones)
     if guion is None:
         print("Aviso: Gemini no disponible, uso el guion por plantilla")
         guion = guion_plantilla(datos)
-    revisar_pregunta(revisar_gancho(guion))
+    if a:
+        guion = dinero.poner(guion, a)
+    else:
+        revisar_gancho(guion)
+    revisar_pregunta(guion, a["desenlace"] if a else "")
     salida = Path("datos") / f"{hoy}-guion.json"
     salida.write_text(json.dumps(guion, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Guardado {salida}")

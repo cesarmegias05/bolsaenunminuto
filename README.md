@@ -10,6 +10,7 @@ Cada mañana (en la nube, con GitHub Actions):
 - `voz.py`: voz de España de Gemini TTS (gratis; límite diario pequeño). Si falla, usa edge-tts. Whisper mide cuándo suena cada palabra.
   Para cambiar de voz: variable `VOZ_GEMINI` (por defecto `es-es-training-11`, hombre; `es-es-commercial-7`, mujer).
 - `escena.py`: decide qué se enseña según lo que dice la voz (índice, región, cifra…) y agrupa los subtítulos.
+- Arranque con dinero (`dinero.py`): si un índice se movió al menos un 0,3 %, el reel empieza con «Con 10.000 euros en el Nasdaq, ayer perdiste 61», plantea otra cifra sin decir dónde y lo desvela antes de la pregunta final. Las cifras las calcula el código. Si no hay dos movimientos contrarios suficientes, se usa el arranque con pregunta:
 - Arranque: el campo `gancho` del guion es una pregunta de 2 segundos que ocupa la pantalla desde el primer fotograma; la frase siguiente la contesta con un mercado y su cifra. La portada del perfil (`portada.jpg`) va aparte.
 - `plantilla/plantilla.html`: todo el diseño y las animaciones (reel, portada e historias). `render.py` la dibuja con Chrome.
 - `fondos/*.mp4`: fondos 3D en bucle. Se crean con `fondos/generar/` (solo si se quieren cambiar).

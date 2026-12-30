@@ -142,7 +142,7 @@ def crear_escenas(palabras, mercados, clave, total, dinero=None):
             continue
         if dinero and i == len(fs) - 3:                       # el desenlace: dónde estaba la otra cifra
             m = por_nombre[dinero["otro"]]
-            esc.append({"tipo": "golpe", "ini": ini, "fondo": FONDO[m["nombre"]], "m": m, "cifra": True, "euros": euros(m)})
+            esc.append({"tipo": "golpe", "ini": ini, "fondo": FONDO[m["nombre"]], "m": {**m, "nombre": dinero["sitio"]}, "cifra": True, "euros": euros(m)})
             continue
         if "¿" in texto:
             fondo = "velas"
@@ -168,7 +168,8 @@ def crear_escenas(palabras, mercados, clave, total, dinero=None):
             fondo = esc[-1]["fondo"]
             continue
         if regiones and regiones[0][0] < marcas[0][0]:
-            ms = [por_nombre[n] for n in INDICES[region] if n in por_nombre]
+            ms = [por_nombre[n] for n in INDICES[region] if n in por_nombre
+                  and not (dinero and n == dinero["otro"])]           # el desenlace no se adelanta
             esc.append({"tipo": "tablero" if ms else "libre", "ini": ini, "fondo": fondo, "ms": ms})
         elif marcas[0][0] > 0:                               # frase que empieza sin mercado: se adelanta el primero
             marcas[0] = (0, *marcas[0][1:])

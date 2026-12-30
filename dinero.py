@@ -1,10 +1,11 @@
 """Arranque del reel de bolsa: qué habría pasado ayer con 10.000 euros. Lo escribe el código, no la IA: cifras siempre exactas."""
+import re
 from datetime import date
 
 EUROS = 10000
 MINIMO = 0.3   # por debajo de este % la cifra no llama la atención
 DIAS = ["el lunes", "el martes", "el miércoles", "el jueves", "el viernes", "el sábado", "el domingo"]
-INDICES = ["S&P 500", "Nasdaq", "IBEX 35", "DAX", "Euro Stoxx 50"]   # ya cerrados cuando sale el reel
+INDICES = ["S&P 500", "Nasdaq", "IBEX 35", "DAX"]   # ya cerrados cuando sale el reel
 # donde estaba la otra cifra. Sin bitcoin (se mueve tanto que saldría casi siempre) ni divisas
 SITIOS = {"S&P 500": "Estados Unidos", "Nasdaq": "Estados Unidos", "IBEX 35": "España", "DAX": "Alemania",
           "Nikkei 225": "Japón", "Hang Seng": "Hong Kong"}
@@ -17,6 +18,10 @@ def euros(m):
 
 def _num(n):
     return f"{n:,}".replace(",", ".")
+
+
+def _pct(m):
+    return f"{abs(m['variacion_pct']):g}".replace(".", ",") + "%"
 
 
 def arranque(mercados, hoy):
@@ -36,11 +41,36 @@ def arranque(mercados, hoy):
     fecha = date.fromisoformat(m["fecha"])
     dia = "ayer" if (date.fromisoformat(hoy) - fecha).days == 1 else DIAS[fecha.weekday()]
     gana, n = signo < 0, _num(euros(otro))
-    pct = f"{'sube' if gana else 'baja'} un {str(abs(otro['variacion_pct'])).replace('.', ',')}%"
+    pct = f"{'sube' if gana else 'baja'} un {_pct(otro)}"
     pais = SITIOS.get(otro["nombre"])
     return {
         "gancho": f"Con {_num(EUROS)} euros en el {m['nombre']}, {dia} {'perdiste' if gana else 'ganaste'} {_num(euros(m))}.",
-        "reto": f"{'En otro país' if pais else 'Con otra cosa'} habrías {'ganado' if gana else 'perdido'} {n}: al final te digo cuál.",
+        "reto": f"{'En otro país' if pais else 'En otro sitio'} habrías {'ganado' if gana else 'perdido'} {n}: al final te digo cuál.",
         "desenlace": f"¿Y dónde estaban esos {n} euros? " + (f"En {pais}: su bolsa {pct}." if pais else f"En {COSAS[otro['nombre']]}, que {pct}."),
-        "mercado": m["nombre"], "otro": otro["nombre"], "sitio": pais or otro["nombre"], "dia": dia,
+        "mercado": m["nombre"], "otro": otro["nombre"], "sitio": pais or otro["nombre"].split()[0], "dia": dia,
+        "pct": _pct(m), "verbo": "bajó" if gana else "subió",
     }
+
+
+def instrucciones(base, a):
+    """Lo que cambia para Gemini cuando el arranque ya está escrito: solo redacta el centro."""
+    m = a["mercado"]
+    return base.replace("50-55 segundos: entre 115 y 140 palabras", "30-38 segundos: entre 75 y 95 palabras") + f"""
+
+IMPORTANTE, HOY EL ARRANQUE Y EL DESENLACE YA ESTÁN ESCRITOS (esto manda sobre lo anterior):
+- El vídeo empieza diciendo: "{a['gancho']} {a['reto']}" Devuelve "gancho" vacío y no repitas esas frases ni hables de euros ganados o perdidos.
+- La primera frase de "guion_reel" explica en pocas palabras qué es el {m} y da su variación exacta ("El Nasdaq, la bolsa de las
+  grandes tecnológicas, cayó un 1,14%."), con la causa si sale en los titulares. No nombres ahí ningún otro mercado.
+- No digas en ningún campo qué hizo {a['otro']} ({a['sitio']}): es la sorpresa del final.
+- "titulo_reel" trata del {m}. La "descripcion" empieza por: "{a['gancho']}" """
+
+
+def poner(guion, a):
+    """Mete el arranque en el guion de Gemini y quita lo que destriparía el final. El desenlace lo añade guion.py."""
+    cuerpo = guion["guion_reel"].strip()
+    nombres = [a["otro"].split()[0]] + [a["sitio"]] * (a["sitio"] in ("Japón", "Hong Kong"))   # de EE. UU. o España se habla igual
+    spoiler = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, nombres))})(?!\w)", re.I)
+    frases = [f for f in re.split(r"(?<=[.!?…])\s+", cuerpo) if not spoiler.search(f)]
+    if not frases or a["pct"] not in frases[0].replace(",0%", "%") or a["mercado"].lower() not in frases[0].lower():
+        frases.insert(0, f"El {a['mercado']} {a['verbo']} un {a['pct']}.")
+    return {**guion, "gancho": a["gancho"], "guion_reel": " ".join([a["reto"], *frases]), "dinero": a}
