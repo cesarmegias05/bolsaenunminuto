@@ -33,8 +33,10 @@ def arranque(mercados, hoy):
     if abs(m["variacion_pct"]) < MINIMO:
         return None
     signo = 1 if m["variacion_pct"] > 0 else -1
-    # solo de la misma sesión: el oro o el petróleo llevan ya el movimiento de hoy, y «habrías ganado» sería falso
-    contrarios = [o for o in mercados if o["fecha"] == m["fecha"] and o["variacion_pct"] * signo < 0 and o["nombre"] in {**SITIOS, **COSAS}
+    # solo de la misma sesión: a las 7:00 Asia, el oro y el petróleo llevan ya el movimiento de hoy, y «habrías ganado» sería falso
+    misma = [o if o["fecha"] == m["fecha"] else {**o, **o["anterior"]} for o in mercados
+             if m["fecha"] in (o["fecha"], o.get("anterior", {}).get("fecha"))]
+    contrarios = [o for o in misma if o["variacion_pct"] * signo < 0 and o["nombre"] in {**SITIOS, **COSAS}
                   and SITIOS.get(o["nombre"]) != SITIOS.get(m["nombre"], "")]
     otro = max(contrarios, key=lambda o: abs(o["variacion_pct"]), default=None)
     if not otro or abs(otro["variacion_pct"]) < MINIMO:
@@ -48,7 +50,7 @@ def arranque(mercados, hoy):
         "gancho": f"Con {_num(EUROS)} euros en el {m['nombre']}, {dia} {'perdiste' if gana else 'ganaste'} {_num(euros(m))}.",
         "reto": f"{'En otro país' if pais else 'En otro sitio'} habrías {'ganado' if gana else 'perdido'} {n}: al final te digo cuál.",
         "desenlace": f"¿Y dónde estaban esos {n} euros? " + (f"En {pais}: su bolsa {pct}." if pais else f"En {COSAS[otro['nombre']]}, que {pct}."),
-        "mercado": m["nombre"], "otro": otro["nombre"], "sitio": pais or otro["nombre"].split()[0], "dia": dia,
+        "mercado": m["nombre"], "otro": otro["nombre"], "otro_pct": otro["variacion_pct"], "sitio": pais or otro["nombre"].split()[0], "dia": dia,
         "pct": _pct(m), "verbo": "bajó" if gana else "subió",
     }
 

@@ -76,6 +76,8 @@ def datos_mercado(mercados=MERCADOS):
             "fecha": fechas[-1],
             "ultimos_7d": [round(v, dec) for v in valores],
         })
+        if len(valores) > 2:   # la sesión de antes: dinero.py compara mercados del mismo día
+            resultado[-1]["anterior"] = {"fecha": fechas[-2], "variacion_pct": round((anterior / valores[-3] - 1) * 100, 2)}
         print(f"{nombre}: {fechas[-1]} {ultimo:.2f} ({resultado[-1]['variacion_pct']:+.2f}% desde {fechas[-2]})")
     return resultado
 

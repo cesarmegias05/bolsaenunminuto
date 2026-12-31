@@ -211,6 +211,7 @@ def main():
         print("Arranque:", a["gancho"], a["reto"])
         instrucciones = dinero.instrucciones(instrucciones, a)
         datos = {**datos, "mercados": [m for m in datos["mercados"] if m["nombre"] != a["otro"]]}
+    datos = {**datos, "mercados": [{k: v for k, v in m.items() if k != "anterior"} for m in datos["mercados"]]}
     guion = generar(cliente, json.dumps({"hoy_es": hoy_es, **datos}, ensure_ascii=False), instrucciones)
     if guion is None:
         print("Aviso: Gemini no disponible, uso el guion por plantilla")
