@@ -33,7 +33,8 @@ def arranque(mercados, hoy):
     if abs(m["variacion_pct"]) < MINIMO:
         return None
     signo = 1 if m["variacion_pct"] > 0 else -1
-    contrarios = [o for o in mercados if o["variacion_pct"] * signo < 0 and o["nombre"] in {**SITIOS, **COSAS}
+    # solo de la misma sesión: el oro o el petróleo llevan ya el movimiento de hoy, y «habrías ganado» sería falso
+    contrarios = [o for o in mercados if o["fecha"] == m["fecha"] and o["variacion_pct"] * signo < 0 and o["nombre"] in {**SITIOS, **COSAS}
                   and SITIOS.get(o["nombre"]) != SITIOS.get(m["nombre"], "")]
     otro = max(contrarios, key=lambda o: abs(o["variacion_pct"]), default=None)
     if not otro or abs(otro["variacion_pct"]) < MINIMO:
@@ -41,7 +42,7 @@ def arranque(mercados, hoy):
     fecha = date.fromisoformat(m["fecha"])
     dia = "ayer" if (date.fromisoformat(hoy) - fecha).days == 1 else DIAS[fecha.weekday()]
     gana, n = signo < 0, _num(euros(otro))
-    pct = f"{'sube' if gana else 'baja'} un {_pct(otro)}"
+    pct = f"{'subió' if gana else 'bajó'} un {_pct(otro)}"
     pais = SITIOS.get(otro["nombre"])
     return {
         "gancho": f"Con {_num(EUROS)} euros en el {m['nombre']}, {dia} {'perdiste' if gana else 'ganaste'} {_num(euros(m))}.",
