@@ -1,0 +1,41 @@
+{
+  "titulo_reel": "¿POR QUÉ CAYÓ WALL STREET?",
+  "palabra_clave": "CAYÓ",
+  "gancho": "Con 10.000 euros en el S&P 500, ayer perdiste 84.",
+  "guion_reel": "En otro país habrías ganado 50: al final te digo cuál. El S&P 500, la bolsa de las grandes empresas estadounidenses, cayó ayer un 0,84%. Uno de los motivos: la Reserva Federal, el banco central de Estados Unidos, contempla subir más los tipos de interés, y eso encarece los préstamos. El Dow Jones cedió un 0,98% y el Nasdaq, el de las tecnológicas, un 0,83%. En cambio, Europa aguantó en verde: el DAX alemán subió un 0,35% y el IBEX 35, un 0,08%. Esta mañana, el bitcoin sube un 2,82% y supera los 51.000 dólares. Hoy es la última sesión del año, y la bolsa española cierra antes, hacia las dos de la tarde. ¿Y dónde estaban esos 50 euros? En Japón: su bolsa subió un 0,5%. ¿En enero Wall Street sube o baja? Te leo en comentarios.",
+  "pregunta": "¿En enero Wall Street sube o baja?",
+  "descripcion": "Con 10.000 euros en el S&P 500, ayer perdiste 84. Uno de los motivos de la caída: la Reserva Federal, el banco central de Estados Unidos, contempla subir más los tipos de interés. Europa, en cambio, aguantó en verde. ¿En enero Wall Street sube o baja? Te leo en comentarios. Contenido informativo, no es asesoramiento financiero. #bolsa #sp500 #wallstreet #inversion #finanzas",
+  "historias": [
+    {
+      "titular": "Wall Street cae en la recta final",
+      "texto": "El S&P 500 bajó un 0,84% ayer. La Reserva Federal contempla subir más los tipos de interés.",
+      "mercado": "S&P 500"
+    },
+    {
+      "titular": "Europa aguanta en verde",
+      "texto": "El DAX subió un 0,35% ayer y el IBEX 35, un 0,08%, pese a la caída de Wall Street.",
+      "mercado": "DAX"
+    },
+    {
+      "titular": "El bitcoin supera los 51.000 dólares",
+      "texto": "Sube un 2,82% esta mañana.",
+      "mercado": "Bitcoin"
+    },
+    {
+      "titular": "Hoy, última sesión del año",
+      "texto": "La bolsa española cierra antes de lo habitual, hacia las dos de la tarde.",
+      "mercado": "IBEX 35"
+    }
+  ],
+  "dinero": {
+    "gancho": "Con 10.000 euros en el S&P 500, ayer perdiste 84.",
+    "reto": "En otro país habrías ganado 50: al final te digo cuál.",
+    "desenlace": "¿Y dónde estaban esos 50 euros? En Japón: su bolsa subió un 0,5%.",
+    "mercado": "S&P 500",
+    "otro": "Nikkei 225",
+    "sitio": "Japón",
+    "dia": "ayer",
+    "pct": "0,84%",
+    "verbo": "bajó"
+  }
+}
