@@ -112,9 +112,15 @@ def fondo_gancho(gancho, respuesta, alias, por_nombre):
     return "toro" if por_nombre[citados[0]]["variacion_pct"] >= 0 else "oso"
 
 
+def _otro(dinero, por_nombre):
+    """El mercado del desenlace, con su variación de la sesión que se cuenta (la de por_nombre puede ser ya la de hoy)."""
+    m = por_nombre[dinero["otro"]]
+    return {**m, "variacion_pct": dinero.get("otro_pct", m["variacion_pct"])}
+
+
 def _de_dinero(fs, dinero, por_nombre):
     """Arranque con los 10.000 euros: el contador que baja o sube y, en la segunda frase, la otra cifra sin decir dónde."""
-    m, otro = por_nombre[dinero["mercado"]], por_nombre[dinero["otro"]]
+    m, otro = por_nombre[dinero["mercado"]], _otro(dinero, por_nombre)
     return [{"tipo": "dinero", "ini": 0.0, "fondo": "maletin", "m": m, "dia": dinero["dia"], "euros": euros(m),
              "golpe": fs[0][-1]["ini"]},
             {"tipo": "reto", "ini": fs[1][0]["ini"] - 0.12, "fondo": "cohete" if otro["variacion_pct"] > 0 else "termometro",
@@ -141,7 +147,7 @@ def crear_escenas(palabras, mercados, clave, total, dinero=None):
             esc.append({"tipo": "fin", "ini": ini, "fondo": "velas"})
             continue
         if dinero and i == len(fs) - 3:                       # el desenlace: dónde estaba la otra cifra
-            m = por_nombre[dinero["otro"]]
+            m = _otro(dinero, por_nombre)
             esc.append({"tipo": "golpe", "ini": ini, "fondo": FONDO[m["nombre"]], "m": {**m, "nombre": dinero["sitio"]}, "cifra": True, "euros": euros(m)})
             continue
         if "¿" in texto:
