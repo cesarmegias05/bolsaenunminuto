@@ -49,7 +49,7 @@ def voz_gemini(texto, ruta, voz=VOZ_GEMINI):
                 entrada = [] if datos[:4] == b"RIFF" else ["-f", "s16le", "-ar", "24000", "-ac", "1"]
                 # recorta silencios largos y nivela el volumen
                 _ffmpeg(*entrada, "-i", crudo, "-af",
-                        "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:"
+                        "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08:stop_periods=-1:"
                         "stop_duration=0.45:stop_silence=0.3:stop_threshold=-45dB,loudnorm=I=-15:TP=-1.5:LRA=9",
                         "-ar", "44100", ruta)
                 crudo.unlink()
