@@ -118,13 +118,21 @@ def _otro(dinero, por_nombre):
     return {**m, "variacion_pct": dinero.get("otro_pct", m["variacion_pct"])}
 
 
+def _adivina(frase, dinero):
+    """Al decir «¿adivinas dónde?» cambia el plano y salen tres opciones."""
+    p = next((w for w in frase if w["t"].startswith("¿")), None)
+    if not p or not dinero.get("opciones"):   # guiones de antes del 5-ene-2027
+        return []
+    return [{"tipo": "opciones", "ini": p["ini"] - 0.1, "fondo": "bombilla", "opciones": dinero["opciones"]}]
+
+
 def _de_dinero(fs, dinero, por_nombre):
     """Arranque con los 10.000 euros: el contador que baja o sube y, en la segunda frase, la otra cifra sin decir dónde."""
     m, otro = por_nombre[dinero["mercado"]], _otro(dinero, por_nombre)
     return [{"tipo": "dinero", "ini": 0.0, "fondo": "maletin", "m": m, "dia": dinero["dia"], "euros": euros(m),
              "golpe": fs[0][-1]["ini"]},
             {"tipo": "reto", "ini": fs[1][0]["ini"] - 0.12, "fondo": "cohete" if otro["variacion_pct"] > 0 else "termometro",
-             "m": otro, "euros": euros(otro)}]
+             "m": otro, "euros": euros(otro)}] + _adivina(fs[1], dinero)
 
 
 def crear_escenas(palabras, mercados, clave, total, dinero=None):
@@ -137,7 +145,7 @@ def crear_escenas(palabras, mercados, clave, total, dinero=None):
             "tiempos": [w["ini"] for w in fs[0]]}]
     if dinero:
         esc = _de_dinero(fs, dinero, por_nombre)
-    primera = len(esc)
+    primera = 2 if dinero else 1                              # frases que ya tienen su escena
     fondo = "velas"
     for i, f in enumerate(fs[primera:], primera):
         ini = f[0]["ini"] - 0.12
@@ -170,6 +178,8 @@ def crear_escenas(palabras, mercados, clave, total, dinero=None):
                 esc.append({"tipo": "cifra", "ini": f[pct[0]]["ini"] - 0.1, "fondo": fondo, "cifra": pct[1]})
             continue
         if i == primera and (golpes := _golpes(f, marcas, por_nombre, ini)):
+            if dinero:
+                golpes = [{**golpes[0], "cifra": True, "pie": dinero.get("que_es", "")}]   # la cifra, desde el principio
             esc += golpes
             fondo = esc[-1]["fondo"]
             continue
@@ -189,7 +199,7 @@ def crear_escenas(palabras, mercados, clave, total, dinero=None):
     limpias = []                                             # quita escenas que apenas se verían
     for a, b in zip(esc, esc[1:] + [None]):
         a["fin"] = b["ini"] if b else total
-        if a["fin"] - a["ini"] >= MIN_ESCENA or a["tipo"] in ("gancho", "dinero", "fin"):
+        if a["fin"] - a["ini"] >= MIN_ESCENA or a["tipo"] in ("gancho", "dinero", "opciones", "fin"):
             limpias.append(a)
         elif limpias:
             limpias[-1]["fin"] = a["fin"]
