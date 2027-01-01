@@ -119,11 +119,11 @@ def _otro(dinero, por_nombre):
 
 
 def _adivina(frase, dinero):
-    """Al decir «¿adivinas dónde?» cambia el plano y salen tres opciones."""
-    p = next((w for w in frase if w["t"].startswith("¿")), None)
+    """Nada más decir la cifra, justo antes de «¿adivinas dónde?», cambia el plano y salen tres opciones."""
+    p = next((i for i, w in enumerate(frase) if w["t"].startswith("¿")), None)
     if not p or not dinero.get("opciones"):   # guiones de antes del 5-ene-2027
         return []
-    return [{"tipo": "opciones", "ini": p["ini"] - 0.1, "fondo": "bombilla", "opciones": dinero["opciones"]}]
+    return [{"tipo": "opciones", "ini": min(frase[p - 1]["ini"] + 0.6, frase[p]["ini"] - 0.1), "fondo": "bombilla", "opciones": dinero["opciones"]}]
 
 
 def _de_dinero(fs, dinero, por_nombre):
@@ -179,7 +179,8 @@ def crear_escenas(palabras, mercados, clave, total, dinero=None):
             continue
         if i == primera and (golpes := _golpes(f, marcas, por_nombre, ini)):
             if dinero:
-                golpes = [{**golpes[0], "cifra": True, "pie": dinero.get("que_es", "")}]   # la cifra, desde el principio
+                # la pausa de antes se cuenta a veces dentro de la primera palabra: que no se coma las opciones
+                golpes = [{**golpes[0], "ini": max(ini, f[0]["fin"] - 0.35), "cifra": True, "pie": dinero.get("que_es", "")}]   # la cifra, desde el principio
             esc += golpes
             fondo = esc[-1]["fondo"]
             continue
